@@ -19,13 +19,7 @@
 <# AREA WHERE YOU WANT PROJECTS created          #>
 $SolutionDir = "F:\_playground"
 
-<# ITEM 2: NAME OF YOUR Solution                 #>
-$SolutionName = "DanNewConsoleSolution"
-
-<# ITEM 3: NAME OF YOUR PROJECT                  #>
-$ProjectName1 = "DanTestConsoleProject"
-
-<# ITEM 4: TYPE OF .NET TEMPLATE TO USE          
+<# ITEM 2: TYPE OF .NET TEMPLATE TO USE          
     This is not an exhaustive list. please see
     https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new
     for all options
@@ -39,9 +33,16 @@ $ProjectName1 = "DanTestConsoleProject"
     "viewstart","blazor", "blazorwasm", "web"
     "razorclasslib", "webapi", "webapiaot",
     "apiController", "sln", "editorconfig",
-    "toolmanifest"
+    "toolmanifest", "webconfig"
 #>
-$ProjectType1 = "console"
+$ProjectType1 = "web"
+
+
+<# ITEM 3: NAME OF YOUR Solution                 #>
+$SolutionName = "DefaultNew_" + $ProjectType1 + "Sol"
+
+<# ITEM 4: NAME OF YOUR PROJECT                  #>
+$ProjectName1 = "DefaultNew_" + $ProjectType1 + "Project"
 
 <# ITEM 5: .NET VERSION TO USE                   #>
 $ProjectFramework1 = "net9.0"
