@@ -25,7 +25,22 @@ $SolutionName = "DanNewConsoleSolution"
 <# ITEM 3: NAME OF YOUR PROJECT                  #>
 $ProjectName1 = "DanTestConsoleProject"
 
-<# ITEM 4: TYPE OF .NET TEMPLATE TO USE          #>
+<# ITEM 4: TYPE OF .NET TEMPLATE TO USE          
+    This is not an exhaustive list. please see
+    https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new
+    for all options
+
+    options:
+    "console", "classlib","wpf","wpflib"
+    "wpfcustomcontrollib","wpfusercontrollib",
+    "winforms", "winformslib","worker","mstest",
+    "mstest-class","nunit", "nunit-test", "xunit",
+    "razorcomponent","page", "viewimports",
+    "viewstart","blazor", "blazorwasm", "web"
+    "razorclasslib", "webapi", "webapiaot",
+    "apiController", "sln", "editorconfig",
+    "toolmanifest"
+#>
 $ProjectType1 = "console"
 
 <# ITEM 5: .NET VERSION TO USE                   #>
