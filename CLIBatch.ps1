@@ -1,12 +1,43 @@
 ﻿
+<# **********************************************#>
+<# Author:                  Dan Colgan           #>
+<# Date:                    12/16/2024           #>
+<# Original Creation:       06/15/2024           #>
+<# **********************************************#>
+<# Purpose:                                      #>
+<# 
+    Continuing Refactoring of Batch File to
+    minimize the steps to create projects in
+    dotnet for the project types and typical 
+    tools I use
+#>
+
+<# NOTE: THE ONLY LINES THAT WOULD NEED TO CHANGE#>
+<# IN UTILIZING THIS BATCH ARE HIGHLIGHTED BELOW #>
+
+<# ITEM 1: THE PATH TO THE GENERAL LOCAL CODE    #>
+<# AREA WHERE YOU WANT PROJECTS created          #>
 $SolutionDir = "F:\_playground"
+
+<# ITEM 2: NAME OF YOUR Solution                 #>
 $SolutionName = "DanNewConsoleSolution"
+
+<# ITEM 3: NAME OF YOUR PROJECT                  #>
 $ProjectName1 = "DanTestConsoleProject"
+
+<# ITEM 4: TYPE OF .NET TEMPLATE TO USE          #>
 $ProjectType1 = "console"
+
+<# ITEM 5: .NET VERSION TO USE                   #>
 $ProjectFramework1 = "net9.0"
+
+
+<#  DO NOT TOUCH UNLESS REFACTORING THE OVERALL
+    script
+#>
 $FullSolutionPath = $SolutionDir + "\" + $SolutionName
 $AreaExists = Test-Path $SolutionDir
-$scriptPath = "F:\_playground\dotNet_ProjectCreation_Batch\SolutionCreator.ps1"
+$scriptPath = "F:\Colgan_Software\DotNetCli_BatchCreation\SolutionCreator.ps1"
 $ProjectSolutionArea = $SolutionDir
 $ProjectSolutionName = $SolutionName
 $ProjectName = $ProjectName1
