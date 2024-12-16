@@ -1,0 +1,10 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/DotNetcli_BatchCreation/FileContentIndex
+/.vs/DotNetcli_BatchCreation/v17/.wsuo
+/.vs/DotNetcli_BatchCreation/v17/DocumentLayout.json
+/.vs/slnx.sqlite
+/.vs/slnx.sqlite-journal
+/.vs/VSWorkspaceState.json
