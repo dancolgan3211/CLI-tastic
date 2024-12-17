@@ -35,17 +35,27 @@ $SolutionDir = "F:\_playground"
     "apiController", "sln", "editorconfig",
     "toolmanifest", "webconfig"
 #>
-$ProjectType1 = "web"
+$ProjectType1 = "mvc"
 
 
 <# ITEM 3: NAME OF YOUR Solution                 #>
 $SolutionName = "DefaultNew_" + $ProjectType1 + "Sol"
 
 <# ITEM 4: NAME OF YOUR PROJECT                  #>
-$ProjectName1 = "DefaultNew_" + $ProjectType1 + "Project"
+$ProjectName1 = "DefaultNew_" + $ProjectType1 + "_Project"
 
 <# ITEM 5: .NET VERSION TO USE                   #>
 $ProjectFramework1 = "net9.0"
+
+<# ITEM 6: .NET LANGUAGE TO USE                  #>
+$ProjectLanguage1 = "C#"
+
+<# ITEM 7: WHAT PORT SHOULD THE APP USE FOR HTTP/HTTPS #>
+$ProjectHttpPort1 = "5031"
+
+<# ITEM 8: WHAT PORT SHOULD THE APP USE FOR HTTP/HTTPS #>
+$ProjectHttpsPort1 = "7090"
+
 
 
 <#  DO NOT TOUCH UNLESS REFACTORING THE OVERALL
@@ -59,13 +69,16 @@ $ProjectSolutionName = $SolutionName
 $ProjectName = $ProjectName1
 $ProjectType = $ProjectType1
 $ProjectFramework = $ProjectFramework1
-& $scriptPath $ProjectSolutionArea $ProjectSolutionName $ProjectName $ProjectType $ProjectFramework
+$ProjectLanguage = $ProjectLanguage1
+& $scriptPath $ProjectSolutionArea $ProjectSolutionName $ProjectName $ProjectType $ProjectFramework $ProjectLanguage
 $returnCode = $LASTEXITCODE
 if ($returnCode -gt 1) {
     Write-Output "The Solution Area Directory $SolutionDir was not found.  The dotNet creation script cannot continue"
 }
 else
 {
+    
+
     Write-Output ""
     Write-Output "****************************************************************************"
     Write-Output "The Solution and Project and support files defined were created successfully"
@@ -84,3 +97,7 @@ else
 
 <#$scriptpath ="F:\_playground\dotNet_ProjectCreation_Batch\SolutionCreator.ps1" -ProjectAreaPath %SolutionDir% -ProjectSolutionName %SolutionName% -ProjectName %ProjectName% -ProjectType %ProjectType% -Framework %SProjectFramework%
 powershell -File #>
+
+<#$ProjectHttpPort = $ProjectHttpPort1
+$ProjectHttpsPort = $ProjectHttpsPort1
+& $scriptPath $ProjectSolutionArea $ProjectSolutionName $ProjectName $ProjectType $ProjectFramework $ProjectLanguage $ProjectHttpPort $ProjectHttpsPort#>
