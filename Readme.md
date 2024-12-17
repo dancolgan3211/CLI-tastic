@@ -13,7 +13,7 @@
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
-  <a href="http://www.colgansoftware.com/images/vs_cs_cli.jpg">
-    <img src="http://www.colgansoftware.com/images/vs_cs_cli.jpg" alt="Logo" width="80" height="80">
+  <a href="https://dev.azure.com/ColganSoftware/DotNetCLI_ProjectCreation/_git/DotNetCLI_ProjectCreation?path=/vs_cs_cli.jpg&version=GBmaster">
+    <img src="https://dev.azure.com/ColganSoftware/DotNetCLI_ProjectCreation/_git/DotNetCLI_ProjectCreation?path=/vs_cs_cli.jpg&version=GBmaster" alt="Logo" width="80" height="80">
   </a>
 
