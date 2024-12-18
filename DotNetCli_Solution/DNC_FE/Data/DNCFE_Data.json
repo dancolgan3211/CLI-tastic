@@ -1,0 +1,66 @@
+//{
+//  "Data": [
+//    "StartDir":
+//    [
+//      {
+//        "dir": "F:\\_playground",
+//        "lastused": "12/17/2024"
+//      },
+//      {
+//        "dir": "F:\\Colgan_Software\\Images",
+//        "lastused": "12/16/2024"
+//      }
+//    ],
+//    "ProjectTypes":
+//    [
+//      {
+//        "abbr": "console",
+//        "projectType": "C# Console Project",
+//        "lang": "C#"
+//      },
+//      {
+//        "abbr": "classlib",
+//        "projectType": "C# Class Library Project",
+//        "lang": "C#"
+//      }
+//    ]
+//}
+
+{
+  "Data": [
+    {
+      "PrevLocalDirectories": [
+        {
+          "@ID": "1",
+          "Dir": "F:\\_playground",
+          "lastused": "12/16/2024"
+        },
+        {
+          "@ID": "2",
+          "Dir": "F:\\colgan_software",
+          "lastused": "12/16/2024"
+        }
+      ],
+      "ProjectTypes": [
+        {
+          "@id":  1,
+          "abbr": "console",
+          "projectType": "C# Console Project",
+          "lang": "C#"
+        },
+        {
+          "@id":  2,
+          "abbr": "classlib",
+          "projectType": "C# Class Library Project",
+          "lang": "C#"
+        },
+        {
+          "@id": 3,
+          "abbr": "winforms",
+          "projectType": "C# Windows Forms Project",
+          "lang": "C#"
+        }
+      ]
+    }
+  ]
+}

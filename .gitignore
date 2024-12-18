@@ -9,3 +9,7 @@
 /.vs/slnx.sqlite-journal
 /.vs/VSWorkspaceState.json
 /.vs/DotNetcli_BatchCreation/v17/DocumentLayout.backup.json
+/.vs/DotNetcli_BatchCreation/v17/DocumentLayout.backup.json
+/DotNetCli_Solution/DNC_FE/bin/Debug/net9.0-windows
+/DotNetCli_Solution/.vs
+/DotNetCli_Solution/DNC_FE/obj
