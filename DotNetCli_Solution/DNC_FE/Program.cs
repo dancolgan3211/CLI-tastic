@@ -25,7 +25,7 @@ namespace DNC_FE
             //var host = CreateHostBuilder().Build();
             var ServiceProvider = services.BuildServiceProvider();
 
-            Application.Run(new Form1(ServiceProvider));
+            Application.Run(new MainForm(ServiceProvider));
         }
 
     }

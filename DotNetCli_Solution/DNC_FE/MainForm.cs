@@ -8,13 +8,13 @@ using System.Net.Http.Headers;
 
 namespace DNC_FE
 {
-    public partial class Form1 : Form
+    public partial class MainForm : Form
     {
         public bool isSolutionNameEnabled;
         private DotNetCli_Tool_Service _DotNetTemplateService;
         private List<string> _DotNetVersions;
         private List<AvailableDotNetNewTemplate> _DotNetNewTemplateList;
-        public Form1(IServiceProvider objServiceProvider)
+        public MainForm(IServiceProvider objServiceProvider)
         {
             _DotNetTemplateService = (DotNetCli_Tool_Service?)objServiceProvider.GetService<DotNetCli_Tool_Service>();
             _DotNetNewTemplateList = _DotNetTemplateService.GetAllDotNetNewTemplates();

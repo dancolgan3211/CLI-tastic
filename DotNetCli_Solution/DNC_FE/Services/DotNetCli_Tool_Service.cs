@@ -11,10 +11,36 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+/*
+    ======================================================
+    Developer:   D. Colgan
+    Date:        12/15/2024
+    Purpose: 
+    Function gathers the necessary attributes to pass to 
+    the microsoft dotnet new command line (CLI)
+    line utiliy to automate the creation of development
+    projects
+
+    function: CreateProject
+        12/17/24: TODO: Add selection and entry of nuGet
+                  packages on screen.
+    function: GetAllDotNetNewTemplates
+        12/17/24: BUG - some template information from the
+                  utility isn't being consumed properl into
+                  the drop down list.  The "project types"
+                  are failing on createproject
+    function: ExecuteCommand
+    function: AddNuGetPackages
+
+    =======================================================
+*/
+
 namespace DNC_FE.Services
 {
     public class DotNetCli_Tool_Service : iAvailDotNetNewTemplate
     {
+        
+
         public int CreateProject(string[] args)
         {
             if (args.Length < 6)
@@ -135,14 +161,22 @@ builder.Services.AddDbContext<ApplicationDbContext>
             }
 
         }
+        
         public List<AvailableDotNetNewTemplate> GetAllDotNetNewTemplates()
         {
+            //TODO: Bug with project types being loaded into combobox on
+            //frmMain.
             List<AvailableDotNetNewTemplate> templates = new List<AvailableDotNetNewTemplate>();
+
             AvailableDotNetNewTemplate InitialSelect = new AvailableDotNetNewTemplate();
+
             InitialSelect.DisplayValueForSelection = "Please Select";
+
             templates.Add(InitialSelect);
-            // Define the columns you want to display
-            string columns = "Template,ShortName,Language,Tags";
+
+            // Define the columns you want to display -- dotnet new did not work as
+            // documented with .net9.0
+            //string columns = "Template,ShortName,Language,Tags";
 
             // Create the process start info
             ProcessStartInfo startInfo = new ProcessStartInfo
@@ -162,21 +196,25 @@ builder.Services.AddDbContext<ApplicationDbContext>
                 {
                     int lineno = 0;
                     string result = (string)reader.ReadToEnd();
-                    string[] colsplit = null;
+                    
                     string[] lines = result.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
                     foreach (string line in lines)
                     {
                         lineno = lineno + 1;
+
+                        /*
+                         * YES THIS IS SHITTY CODING...GET RID OF IT AS SOON AS POSSIBLE 
+                        */
                         if (lineno >= 5 && lineno <= 89)
                         {
-                            string TemplateName = null;
-                            string framework = null;
-                            string language = null;
-                            string platforms = null;
-                            string displayproperty = null;
                             AvailableDotNetNewTemplate DNT = new AvailableDotNetNewTemplate();
                             string[] parts = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
+                            string? framework;
+                            string? TemplateName;
+                            string? language;
+                            string? platforms;
+                            string? displayproperty;
                             if (parts.Length == 4)
                             {
                                 TemplateName = parts[0];
@@ -184,8 +222,6 @@ builder.Services.AddDbContext<ApplicationDbContext>
                                 language = parts[2];
                                 platforms = parts[3];
                                 displayproperty = TemplateName + " | " + framework + " | " + language + " | " + platforms;
-
-
                             }
                             else
                             {
@@ -194,13 +230,7 @@ builder.Services.AddDbContext<ApplicationDbContext>
                                 language = parts[4];
                                 platforms = string.Join("/", parts.Skip(5));
                                 displayproperty = TemplateName + " | " + framework + " | " + language + " | " + platforms;
-
                             }
-
-                            //framework = parts[3];
-                            //language = parts[4];
-                            //platforms = string.Join("/", parts.Skip(5));
-
                             DNT.TemplateName = TemplateName;
                             DNT.ShortName = framework;
                             DNT.Language = language;
@@ -211,39 +241,6 @@ builder.Services.AddDbContext<ApplicationDbContext>
                     }
                 }
             }
-            //string columns = "name|shortName|language|tags";
-            //// Create a new process to run the dotnet new --list command
-            //Process process = new Process();
-            //process.StartInfo.FileName = "dotnet";
-            //process.StartInfo.Arguments = $"new list -columns<{columns}>";
-            //process.StartInfo.RedirectStandardOutput = true;
-            //process.StartInfo.UseShellExecute = false;
-            //process.StartInfo.CreateNoWindow = true;
-
-
-
-            //// Start the process
-            //process.Start();
-
-            //// Read the output
-            //string output = process.StandardOutput.ReadToEnd();
-            ////process.WaitForExit();
-
-            ////// Split the output into lines and add to the list
-            ////string[] lines = (string[])output.Split(new[] { Environment.NewLine }, StringSplitOptions.None).Skip(2);
-            ////foreach (string line in lines)
-            ////{
-            ////    if (!string.IsNullOrWhiteSpace(line))
-            ////    {
-            ////        AvailableDotNetNewTemplate DNT = new AvailableDotNetNewTemplate();
-            ////        DNT.TemplateName = line[0].ToString();
-            ////        DNT.ShortName = line[1].ToString();
-            ////        DNT.Language = line[2].ToString();
-            ////        DNT.tags = line[3].ToString();
-            ////        templates.Add(DNT);
-            ////    }
-            ////}
-
             return templates;
         }
 
