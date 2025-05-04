@@ -28,7 +28,6 @@ namespace DNC_FE
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            tbCreationPath.Text = "F:\\_pg\\_TestingDotNetCLI\\";
             var _bindingSource = new BindingSource();
             _bindingSource.DataSource = _DotNetNewTemplateList;
             cboNetProjectType.DataSource = _bindingSource.DataSource;
@@ -149,18 +148,10 @@ namespace DNC_FE
 
             string[] ProcessArguments;
             ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#", ckbuseCleanPattern.Checked == true ? "true" : "false", unitTestingSelected.ShortName != "" ? unitTestingSelected.ShortName : "None" };
-            //if (checkBox1.Checked)
-            //{
-            //    ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#" };
-            //}
-            //else
-            //{
-            //    ProcessArguments= new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#" };
-            //}
-
+           
             string retMessage = string.Empty;
             int returnvalue = 0;
-            returnvalue = _DotNetTemplateService.CreateProject(ProcessArguments);
+            returnvalue = _DotNetTemplateService.CreateProject(ProcessArguments).Result;
             switch (returnvalue)
             {
                 case 1:
@@ -185,16 +176,6 @@ namespace DNC_FE
             MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
 
             Cursor.Current = Cursors.Default;
-        }
-
-        private void label7_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void checkBox1_CheckedChanged(object sender, EventArgs e)
-        {
-
         }
 
         private void btnCustomizeSolName_Click(object sender, EventArgs e)

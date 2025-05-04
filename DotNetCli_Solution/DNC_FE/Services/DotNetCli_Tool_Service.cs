@@ -42,9 +42,101 @@ namespace DNC_FE.Services
 {
     public class DotNetCli_Tool_Service : iAvailDotNetNewTemplate
     {
-        
+        private string projectSolutionArea {  get; set; }
+        private string projectSolutionName { get; set; }
+        private string projectName { get; set; }
+        private string projectType { get; set; }
+        private string framework { get; set; }
+        private string projectLanguage { get; set; }
+        private bool UseCleanPattern { get; set; }
+        private string projectUnitTestingPlatform { get; set; }
+        private string projectAreaPath { get; set; }
+        private string solutionName  { get; set; }
+        private string filePath { get; set; }
+        private string currentPath { get; set; }
+        private string sourcePath  { get; set; }
+        private string testingPath { get; set; }
 
-        public int CreateProject(string[] args)
+        public async Task<bool> CreateSolution()
+        {
+            //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
+            currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
+            Directory.SetCurrentDirectory(currentPath);
+            ExecuteCommand($"dotnet new sln -n {solutionName}");
+            Directory.SetCurrentDirectory(currentPath);
+
+            return true;
+        }
+
+        public async Task<bool> CreateParentFoldersForCleanPattern()
+        {
+            currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "SRC")).FullName;
+            testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
+            
+
+            return true;
+        }
+
+        public async Task<bool> CreateAPIProjectForCleanPattern()
+        {
+            currentPath = Directory.CreateDirectory(Path.Combine(currentPath, "API")).FullName;
+            Directory.SetCurrentDirectory(currentPath);
+            ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"), "API");
+
+            return true;
+        }
+
+        public async Task<bool> CreateCoreProjectsForCleanPattern()
+        {
+            currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
+            Directory.SetCurrentDirectory(currentPath);
+            ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "Application");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
+            ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
+
+            return true;
+        }
+
+        public async Task<bool> CreateInfrastructureProjectsForCleanPattern()
+        {
+            currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
+            Directory.SetCurrentDirectory(currentPath);
+            ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
+            ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistance", projectName + ".persistance.csproj"), "PERSISTANCE");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
+
+            return true;
+        }
+
+        public async Task<bool> CreateUIProjectsForCleanPattern()
+        {
+            currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
+            Directory.SetCurrentDirectory(currentPath);
+            ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
+
+            return true;
+        }
+
+        public async Task<bool> CreateUnitTestProjectsForCleanPattern()
+        {
+            ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
+            ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
+
+            return true;
+        }
+        public async Task<int> CreateProject(string[] args)
         {
             if (args.Length < 8)
             {
@@ -52,91 +144,76 @@ namespace DNC_FE.Services
                 return 101;
             }
 
-            string projectSolutionArea = args[0];
-            string projectSolutionName = args[1];
-            string projectName = args[2];
-            string projectType = args[3];
-            string framework = args[4];
+            // ========================================
+            // SET FROM ARGUMENTS
+            // ========================================
+            projectSolutionArea = args[0];
+            projectSolutionName = args[1];
+            projectName = args[2];
+            projectType = args[3];
+            framework = args[4];
             framework = $"net{framework}";
-            string projectLanguage = args[5];
-            bool UseCleanPattern = args[6] == "true" ? true : false;
-            string projectUnitTestingPlatform = args[7];
-            string projectAreaPath = projectSolutionArea; // Assuming this is set somewhere
-            string solutionName = projectSolutionName; // Assuming this is set somewhere
-            string filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, $"{projectName}.csproj");
-            string currentPath;
-            string sourcePath;
-            string testingPath;
+            projectLanguage = args[5];
+            UseCleanPattern = args[6] == "true" ? true : false;
+            projectUnitTestingPlatform = args[7];
+            projectAreaPath = projectSolutionArea; 
+            solutionName = projectSolutionName;
+            filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, $"{projectName}.csproj");
+
             
             if (Directory.Exists(projectSolutionArea))
             {
                 if (UseCleanPattern)
                 {
-                    //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
-                    currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
-                    Directory.SetCurrentDirectory(currentPath);
-                    ExecuteCommand($"dotnet new sln -n {solutionName}");
-                    Directory.SetCurrentDirectory(currentPath);
-
-                    currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath,projectSolutionName, "SRC")).FullName;
-                    
-                    sourcePath = currentPath;
-
-                    testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
-
-                    //SET IT BACK TO SRC TO ADD API SECTION
-                    Directory.SetCurrentDirectory(sourcePath);
-
-                    currentPath = Directory.CreateDirectory(Path.Combine(currentPath,"API")).FullName;
-                    Directory.SetCurrentDirectory(currentPath);
-                    ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"),"API");
-                    //ExecuteCommand($"dotnet sln {Path.Combine(projectAreaPath, projectSolutionName,}add " + Path.Combine(currentPath);
-
-                    //SET IT BACK TO SRC TO ADD CORE SECTION
-                    Directory.SetCurrentDirectory(sourcePath);
-                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
-                    Directory.SetCurrentDirectory(currentPath);
-                    ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "Application");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
-                    ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
-
-
-                    //SET IT BACK TO SRC TO ADD INFRASTRUCTURE SECTION
-                    Directory.SetCurrentDirectory(sourcePath);
-                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
-                    Directory.SetCurrentDirectory(currentPath);
-                    ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
-                    ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistance", projectName + ".persistance.csproj"), "PERSISTANCE");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
-
-
-                    //SET IT BACK TO SRC T ADD UI SECTION
-                    Directory.SetCurrentDirectory(sourcePath);
-                    
-                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
-                    Directory.SetCurrentDirectory(currentPath);
-                    ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
-                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
-                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
-                    //DEVELOPER WILL ADD PACKAGES FOR WHATEVER IS NEEDED
-
-                    currentPath = testingPath;
-                    Directory.SetCurrentDirectory(currentPath);
-                    if (projectUnitTestingPlatform != null)
+                    var SolutionSuccess = await CreateSolution();
+                    if (SolutionSuccess)
                     {
-                        ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
-                        ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
-                        ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
-                        ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
+                        var ParentSuccess = await CreateParentFoldersForCleanPattern();
+                        if (ParentSuccess)
+                        {
+                            //SET IT BACK TO SRC TO ADD API SECTION
+                            Directory.SetCurrentDirectory(sourcePath);
+                            await CreateAPIProjectForCleanPattern();
+
+                            //SET IT BACK TO SRC TO ADD CORE SECTION
+                            Directory.SetCurrentDirectory(sourcePath);
+                            await CreateCoreProjectsForCleanPattern();
+
+                            //SET IT BACK TO SRC TO ADD INFRASTRUCTURE SECTION
+                            Directory.SetCurrentDirectory(sourcePath);
+                            await CreateInfrastructureProjectsForCleanPattern();
+
+                            //SET IT BACK TO SRC TO ADD UI SECTION
+                            Directory.SetCurrentDirectory(sourcePath);
+                            await CreateUIProjectsForCleanPattern();
+
+                            //DEVELOPER WILL ADD PACKAGES FOR WHATEVER IS NEEDED - STANDARD PACKAGES CAN BE ADDED
+                            //WHEN DISCOVERED ABSOLUTELY NECESSARY
+
+                            currentPath = testingPath;
+                            Directory.SetCurrentDirectory(currentPath);
+                            if (projectUnitTestingPlatform != null)
+                            {
+                                await CreateUnitTestProjectsForCleanPattern();
+                            }
+                        }
                     }
+
+                    
+
+                    
+
+   
+
+
+                    
+
+
+                    
+                   
+          
+
+                    
                     
                 }
                 else

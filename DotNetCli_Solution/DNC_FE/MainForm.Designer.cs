@@ -41,13 +41,14 @@
             label6 = new Label();
             cboNetVersion = new ComboBox();
             panel1 = new Panel();
+            cbIncludeUnitTesting = new CheckBox();
             cboUnitTestingPlatform = new ComboBox();
             label7 = new Label();
             btnCustomizeSolName = new Button();
             btnExecute = new Button();
             btnClose = new Button();
             ckbuseCleanPattern = new CheckBox();
-            cbIncludeUnitTesting = new CheckBox();
+            label8 = new Label();
             panel1.SuspendLayout();
             SuspendLayout();
             // 
@@ -63,8 +64,10 @@
             // 
             tbCreationPath.AutoCompleteMode = AutoCompleteMode.Suggest;
             tbCreationPath.AutoCompleteSource = AutoCompleteSource.FileSystemDirectories;
+            tbCreationPath.Enabled = false;
             tbCreationPath.Location = new Point(117, 59);
             tbCreationPath.Name = "tbCreationPath";
+            tbCreationPath.PlaceholderText = "Use Ellipse to select folder ===>";
             tbCreationPath.Size = new Size(331, 23);
             tbCreationPath.TabIndex = 1;
             // 
@@ -119,8 +122,10 @@
             tbSolutionName.AutoCompleteMode = AutoCompleteMode.Suggest;
             tbSolutionName.AutoCompleteSource = AutoCompleteSource.FileSystemDirectories;
             tbSolutionName.BackColor = SystemColors.ScrollBar;
+            tbSolutionName.Enabled = false;
             tbSolutionName.Location = new Point(107, 41);
             tbSolutionName.Name = "tbSolutionName";
+            tbSolutionName.PlaceholderText = "Solution Name will default to project name by default";
             tbSolutionName.Size = new Size(303, 23);
             tbSolutionName.TabIndex = 7;
             // 
@@ -176,6 +181,17 @@
             panel1.Name = "panel1";
             panel1.Size = new Size(454, 138);
             panel1.TabIndex = 12;
+            // 
+            // cbIncludeUnitTesting
+            // 
+            cbIncludeUnitTesting.AutoSize = true;
+            cbIncludeUnitTesting.Location = new Point(107, 74);
+            cbIncludeUnitTesting.Name = "cbIncludeUnitTesting";
+            cbIncludeUnitTesting.Size = new Size(171, 19);
+            cbIncludeUnitTesting.TabIndex = 20;
+            cbIncludeUnitTesting.Text = "Include Unit Testing Project";
+            cbIncludeUnitTesting.UseVisualStyleBackColor = true;
+            cbIncludeUnitTesting.CheckedChanged += cbIncludeUnitTesting_CheckedChanged;
             // 
             // cboUnitTestingPlatform
             // 
@@ -235,24 +251,23 @@
             ckbuseCleanPattern.TabIndex = 15;
             ckbuseCleanPattern.Text = "Setup project with CLEAN format";
             ckbuseCleanPattern.UseVisualStyleBackColor = true;
-            ckbuseCleanPattern.CheckedChanged += checkBox1_CheckedChanged;
             // 
-            // cbIncludeUnitTesting
+            // label8
             // 
-            cbIncludeUnitTesting.AutoSize = true;
-            cbIncludeUnitTesting.Location = new Point(107, 74);
-            cbIncludeUnitTesting.Name = "cbIncludeUnitTesting";
-            cbIncludeUnitTesting.Size = new Size(171, 19);
-            cbIncludeUnitTesting.TabIndex = 20;
-            cbIncludeUnitTesting.Text = "Include Unit Testing Project";
-            cbIncludeUnitTesting.UseVisualStyleBackColor = true;
-            cbIncludeUnitTesting.CheckedChanged += cbIncludeUnitTesting_CheckedChanged;
+            label8.AutoSize = true;
+            label8.ForeColor = Color.Red;
+            label8.Location = new Point(323, 155);
+            label8.Name = "label8";
+            label8.Size = new Size(41, 15);
+            label8.TabIndex = 16;
+            label8.Text = "**New";
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(497, 367);
+            Controls.Add(label8);
             Controls.Add(ckbuseCleanPattern);
             Controls.Add(btnClose);
             Controls.Add(btnExecute);
@@ -301,5 +316,6 @@
         private ComboBox cboUnitTestingPlatform;
         private Label label7;
         private CheckBox cbIncludeUnitTesting;
+        private Label label8;
     }
 }
