@@ -64,13 +64,14 @@ namespace DNC_FE.Services
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new sln -n {solutionName}");
             Directory.SetCurrentDirectory(currentPath);
-
+            sourcePath = Path.Combine(projectAreaPath,projectSolutionName)  ;
             return true;
         }
 
         public async Task<bool> CreateParentFoldersForCleanPattern()
         {
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "SRC")).FullName;
+            sourcePath = Path.Combine(projectAreaPath, projectSolutionName, "SRC");
             testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
             
 
@@ -82,7 +83,7 @@ namespace DNC_FE.Services
             currentPath = Directory.CreateDirectory(Path.Combine(currentPath, "API")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"), "API");
 
             return true;
@@ -93,11 +94,11 @@ namespace DNC_FE.Services
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
-            AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "Application");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "APPLICATION");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
             ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
 
             return true;
         }
@@ -108,10 +109,10 @@ namespace DNC_FE.Services
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
-            AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistance", projectName + ".persistance.csproj"), "PERSISTANCE");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
+            AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistence", projectName + ".persistence.csproj"), "PERSISTENCE");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
 
             return true;
         }
@@ -122,7 +123,7 @@ namespace DNC_FE.Services
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
 
             return true;
         }
@@ -130,9 +131,9 @@ namespace DNC_FE.Services
         public async Task<bool> CreateUnitTestProjectsForCleanPattern()
         {
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
-            ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
+            ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
 
             return true;
         }
@@ -446,7 +447,7 @@ namespace DNC_FE.Services
         {
             string[] packages = Array.Empty<string>();
 
-           switch (projectarea)
+           switch (projectarea.ToUpper())
             {
                 case "":
                     packages = new[]{
@@ -469,7 +470,7 @@ namespace DNC_FE.Services
                         "MediateR"
                     };
                     break;
-                case "Infrastructure":
+                case "INFRASTRUCTURE":
                     packages = new[]{
                         "Microsoft.Extensions.Options.ConfigurationExtensions",
                         "SendGrid",
@@ -477,7 +478,7 @@ namespace DNC_FE.Services
                     };
 
                     break;
-                case "Persistence":
+                case "PERSISTENCE":
                     packages = new[]
                     {
                         "Microsoft.EntityFrameworkCore",
