@@ -4,7 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.IO.Packaging;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Runtime.Versioning;
 using System.Text;
@@ -43,7 +46,7 @@ namespace DNC_FE.Services
 
         public int CreateProject(string[] args)
         {
-            if (args.Length < 6)
+            if (args.Length < 8)
             {
                 Console.WriteLine("Please provide all required parameters.");
                 return 101;
@@ -56,104 +59,181 @@ namespace DNC_FE.Services
             string framework = args[4];
             framework = $"net{framework}";
             string projectLanguage = args[5];
-
+            bool UseCleanPattern = args[6] == "true" ? true : false;
+            string projectUnitTestingPlatform = args[7];
             string projectAreaPath = projectSolutionArea; // Assuming this is set somewhere
             string solutionName = projectSolutionName; // Assuming this is set somewhere
             string filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, $"{projectName}.csproj");
-
+            string currentPath;
+            string sourcePath;
+            string testingPath;
+            
             if (Directory.Exists(projectSolutionArea))
             {
-                //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
-                Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
-                //SETS THE CURRENT DIRECTORY THERE...
-                Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
-                //NOW CREATES THE FOLDER INSIDE IT FOR THE PROJECT ITSELF
-                Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj"));
-                //SETS THE CURRENT DIRECTORY THERE...
-                Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
-                //WE ARE STILL IN THE OVERALL STORAGE FOLDER AS CURRENT FOLDER WHICH IS WHERE THE SOLUTION
-                //SHOULD RESIDE... CREATE THE SOLUTION
-                ExecuteCommand($"dotnet new sln -n {solutionName}");
-                //NOW SET THE CURRENT DIRECTORY TO THE PROJECT FOLDER INSIDE THE OVERALL STORAGE
-                Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj"));
-                //EXECUTE THE CREATION OF THE NEW PROJECT IN THAT FOLDER
-                ExecuteCommand($"dotnet new {projectType} -n {projectName} --framework {framework} -lang {projectLanguage}");
-                //NOW SET THE CURRENT FOLDER BACK TO THE OVERAL SOLUTION/STORAGE FOLDER
-                Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
-                //AND ADD THE NEWLY CREATED PROJECT INTO THE SOLUTION FILE
-                ExecuteCommand($"dotnet sln {solutionName}.sln add {Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj", projectName, projectName + ".csproj")}");
-                //LASTLY SET THE CURRENT DIRECTORY BACK TO THE LOCATION OF THE CSPROJ FILE SO NUGET CAN ADD WHAT IT HAS
-                Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj", projectName));
-
-                if (projectType == "console" || projectType == "web" || projectType == "webapi" || projectType == "mvc")
+                if (UseCleanPattern)
                 {
-                    AddNuGetPackages(projectName);
+                    //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
+                    currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
+                    Directory.SetCurrentDirectory(currentPath);
+                    ExecuteCommand($"dotnet new sln -n {solutionName}");
+                    Directory.SetCurrentDirectory(currentPath);
+
+                    currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath,projectSolutionName, "SRC")).FullName;
+                    
+                    sourcePath = currentPath;
+
+                    testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
+
+                    //SET IT BACK TO SRC TO ADD API SECTION
+                    Directory.SetCurrentDirectory(sourcePath);
+
+                    currentPath = Directory.CreateDirectory(Path.Combine(currentPath,"API")).FullName;
+                    Directory.SetCurrentDirectory(currentPath);
+                    ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"),"API");
+                    //ExecuteCommand($"dotnet sln {Path.Combine(projectAreaPath, projectSolutionName,}add " + Path.Combine(currentPath);
+
+                    //SET IT BACK TO SRC TO ADD CORE SECTION
+                    Directory.SetCurrentDirectory(sourcePath);
+                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
+                    Directory.SetCurrentDirectory(currentPath);
+                    ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "Application");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
+                    ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
+
+
+                    //SET IT BACK TO SRC TO ADD INFRASTRUCTURE SECTION
+                    Directory.SetCurrentDirectory(sourcePath);
+                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
+                    Directory.SetCurrentDirectory(currentPath);
+                    ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
+                    ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistance", projectName + ".persistance.csproj"), "PERSISTANCE");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
+
+
+                    //SET IT BACK TO SRC T ADD UI SECTION
+                    Directory.SetCurrentDirectory(sourcePath);
+                    
+                    currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
+                    Directory.SetCurrentDirectory(currentPath);
+                    ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
+                    AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
+                    ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
+                    //DEVELOPER WILL ADD PACKAGES FOR WHATEVER IS NEEDED
+
+                    currentPath = testingPath;
+                    Directory.SetCurrentDirectory(currentPath);
+                    if (projectUnitTestingPlatform != null)
+                    {
+                        ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
+                        ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
+                        ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
+                        ExecuteCommand($"dotnet sln " + projectAreaPath + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
+                    }
+                    
                 }
-
+                else
+                {
+                    //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
+                    Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
+                    //SETS THE CURRENT DIRECTORY THERE...
+                    Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
+                    //NOW CREATES THE FOLDER INSIDE IT FOR THE PROJECT ITSELF
+                    Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj"));
+                    //SETS THE CURRENT DIRECTORY THERE...
+                    Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
+                    //WE ARE STILL IN THE OVERALL STORAGE FOLDER AS CURRENT FOLDER WHICH IS WHERE THE SOLUTION
+                    //SHOULD RESIDE... CREATE THE SOLUTION
+                    ExecuteCommand($"dotnet new sln -n {solutionName}");
+                    //NOW SET THE CURRENT DIRECTORY TO THE PROJECT FOLDER INSIDE THE OVERALL STORAGE
+                    Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj"));
+                    //EXECUTE THE CREATION OF THE NEW PROJECT IN THAT FOLDER
+                    ExecuteCommand($"dotnet new {projectType} -n {projectName} --framework {framework} -lang {projectLanguage}");
+                    //NOW SET THE CURRENT FOLDER BACK TO THE OVERAL SOLUTION/STORAGE FOLDER
+                    Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "SOL"));
+                    //AND ADD THE NEWLY CREATED PROJECT INTO THE SOLUTION FILE
+                    ExecuteCommand($"dotnet sln {solutionName}.sln add {Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj", projectName, projectName + ".csproj")}");
+                    //LASTLY SET THE CURRENT DIRECTORY BACK TO THE LOCATION OF THE CSPROJ FILE SO NUGET CAN ADD WHAT IT HAS
+                    Directory.SetCurrentDirectory(Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj", projectName));
+                    if (projectType == "console" || projectType == "web" || projectType == "webapi" || projectType == "mvc")
+                    {
+                        AddNuGetPackages(projectName);
+                    }
+                    projectSolutionName = projectSolutionName + "SOL";
+                }
+                
+                //========================================================================================================
+                //WHETHER OR NOT WE ARE USING CLEAN PATTERN OR NOT WE WILL USE THE UI PROJECT TO BASELINE THE PROGRAM.CS
+                //========================================================================================================
                 string formattedDate = DateTime.Now.ToString("MM-dd-yyyy");
-
                 string addLoggerSearchText = Regex.Escape("var builder = WebApplication.CreateBuilder(args);");
                 string addLoggerReplacementText = $@"
-#region USING STATEMENTS
-    using Microsoft.EntityFrameworkCore;
-#endregion
+                #region USING STATEMENTS
+                    using Microsoft.EntityFrameworkCore;
+                #endregion
 
-var builder = WebApplication.CreateBuilder(args);
+                var builder = WebApplication.CreateBuilder(args);
 
-#region CREATE THE LOGGER AND ADD IT
-//==================================================
-//*CSOFT {formattedDate} 
-//      LOGGING SERVICES FOR APPLICATION;
-//==================================================
-var logger = LoggerFactory.Create(options => {{ }}).CreateLogger(""{projectName}"");
-builder.Services.AddSingleton(logger);
-#endregion
-
-";
-
-                try
-                {
-                    filePath = Path.Combine(projectAreaPath, projectSolutionName + "sol", projectName + "Proj", projectName, "Program.cs").ToString();
-                    ReplaceInFile(filePath, addLoggerSearchText, addLoggerReplacementText);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"An error occurred: {ex.Message}");
-                    return 150;
-                }
-
-                string addAppDbContextSearchText = Regex.Escape("builder.Services.AddControllersWithViews();");
-                string addAppDbContextReplacementText = $@"
-builder.Services.AddControllersWithViews();
-
-//#region APPLICATION DBCONTEXT
-//==================================================
-//*CSOFT {formattedDate} 
-//      ADDING DBCONTEXT BASELINE FOR APP;
-//==================================================
-var connectionString = builder.Configuration.GetConnectionString(""DefaultConnection"") ?? throw new InvalidOperationException(""Connection string 'DefaultConnection' not found."");
-
-//TODO: ""DEVELOPER WILL NEED TO CREATE THE OBJECT YET FOR DBCONTEXT""
-builder.Services.AddDbContext<ApplicationDbContext>
-(
-    options =>
-        options.UseSqlServer(connectionString)
-);
-//#endregion
-
-";
+                #region CREATE THE LOGGER AND ADD IT
+                //==================================================
+                //*CSOFT {formattedDate} 
+                //      LOGGING SERVICES FOR APPLICATION;
+                //==================================================
+                var logger = LoggerFactory.Create(options => {{ }}).CreateLogger(""{projectName}"");
+                builder.Services.AddSingleton(logger);
+                #endregion
+                ";
 
                 try
                 {
+                    if (UseCleanPattern == false)
+                    {
+                        filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, projectName, "Program.cs").ToString();
+                        ReplaceInFile(filePath, addLoggerSearchText, addLoggerReplacementText);
+                    }
+                    else
+                    {
+                        filePath = Path.Combine(projectAreaPath, projectSolutionName, "Src", "UI", projectName + ".UI", "Program.cs").ToString();
+                        ReplaceInFile(filePath, addLoggerSearchText, addLoggerReplacementText);
+                    }
+
+                    string addAppDbContextSearchText = Regex.Escape("builder.Services.AddControllersWithViews();");
+                    string addAppDbContextReplacementText = $@"
+                        builder.Services.AddControllersWithViews();
+
+                        //#region APPLICATION DBCONTEXT
+                        //==================================================
+                        //*CSOFT {formattedDate} 
+                        //      ADDING DBCONTEXT BASELINE FOR APP;
+                        //==================================================
+                        var connectionString = builder.Configuration.GetConnectionString(""DefaultConnection"") ?? throw new InvalidOperationException(""Connection string 'DefaultConnection' not found."");
+
+                        //TODO: ""DEVELOPER WILL NEED TO CREATE THE OBJECT YET FOR DBCONTEXT""
+                        builder.Services.AddDbContext<ApplicationDbContext>
+                        (
+                            options =>
+                                options.UseSqlServer(connectionString)
+                        );
+                        //#endregion
+
+                        ";
                     ReplaceInFile(filePath, addAppDbContextSearchText, addAppDbContextReplacementText);
+
+                    return 1;
+
                 }
                 catch (Exception ex)
                 {
                     Console.WriteLine($"An error occurred: {ex.Message}");
                     return 150;
                 }
-
-                return 1;
             }
             else
             {
@@ -161,11 +241,37 @@ builder.Services.AddDbContext<ApplicationDbContext>
             }
 
         }
-        
+
+
+        static List<string> SplitStringIntoColumns(string input, List<int> columnLengths)
+        {
+            List<string> columns = new List<string>();
+            int currentIndex = 0;
+
+            foreach (int length in columnLengths)
+            {
+                if (currentIndex + length <= input.Length)
+                {
+                    columns.Add(input.Substring(currentIndex, length).TrimEnd());
+                    currentIndex += length;
+                }
+                else
+                {
+                    columns.Add(input.Substring(currentIndex));
+                    break;
+                }
+            }
+
+            return columns;
+        }
         public List<AvailableDotNetNewTemplate> GetAllDotNetNewTemplates()
         {
-            //TODO: Bug with project types being loaded into combobox on
-            //frmMain.
+            string framework = String.Empty;
+            string TemplateName = String.Empty;
+            string language = String.Empty;
+            string platforms = String.Empty;
+            string displayproperty = String.Empty;
+            List<int> columnLengths = new List<int>();
             List<AvailableDotNetNewTemplate> templates = new List<AvailableDotNetNewTemplate>();
 
             AvailableDotNetNewTemplate InitialSelect = new AvailableDotNetNewTemplate();
@@ -197,7 +303,7 @@ builder.Services.AddDbContext<ApplicationDbContext>
                     int lineno = 0;
                     string result = (string)reader.ReadToEnd();
                     
-                    string[] lines = result.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
+                    string[] lines = result.Split(new[] { Environment.NewLine }, StringSplitOptions.TrimEntries);
                     foreach (string line in lines)
                     {
                         lineno = lineno + 1;
@@ -207,36 +313,35 @@ builder.Services.AddDbContext<ApplicationDbContext>
                         */
                         if (lineno >= 5 && lineno <= 89)
                         {
-                            AvailableDotNetNewTemplate DNT = new AvailableDotNetNewTemplate();
-                            string[] parts = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                            
+                           AvailableDotNetNewTemplate DNT = new AvailableDotNetNewTemplate();
+                            
+                           columnLengths = new List<int> { 42, 28, 12,77 }; // Custom lengths for each column
 
-                            string? framework;
-                            string? TemplateName;
-                            string? language;
-                            string? platforms;
-                            string? displayproperty;
-                            if (parts.Length == 4)
+                            if (line.Length > 0)
                             {
-                                TemplateName = parts[0];
-                                framework = parts[1];
-                                language = parts[2];
-                                platforms = parts[3];
+
+
+
+                                List<string> columns = SplitStringIntoColumns(line, columnLengths);
+
+
+                                TemplateName = columns[0];
+                                framework = columns[1];
+                                language = columns[2];
+                                platforms = columns[3];
                                 displayproperty = TemplateName + " | " + framework + " | " + language + " | " + platforms;
+
+
+
+                                DNT.TemplateName = TemplateName;
+                                DNT.ShortName = framework;
+                                DNT.Language = language;
+                                DNT.tags = platforms;
+                                DNT.DisplayValueForSelection = displayproperty;
+
+                                templates.Add(DNT);
                             }
-                            else
-                            {
-                                TemplateName = parts[0] + " " + parts[1] + " " + parts[2];
-                                framework = parts[3];
-                                language = parts[4];
-                                platforms = string.Join("/", parts.Skip(5));
-                                displayproperty = TemplateName + " | " + framework + " | " + language + " | " + platforms;
-                            }
-                            DNT.TemplateName = TemplateName;
-                            DNT.ShortName = framework;
-                            DNT.Language = language;
-                            DNT.tags = platforms;
-                            DNT.DisplayValueForSelection = displayproperty;
-                            templates.Add(DNT);
                         }
                     }
                 }
@@ -260,22 +365,60 @@ builder.Services.AddDbContext<ApplicationDbContext>
         }
 
 
-        static void AddNuGetPackages(string projectName)
+        static void AddNuGetPackages(string projectName,string projectarea = "")
         {
-            string[] packages = new[]
+            string[] packages = Array.Empty<string>();
+
+           switch (projectarea)
             {
-            "Microsoft.Extensions.Logging.Abstractions",
-            "Newtonsoft.Json",
-            "Microsoft.AspNetCore.Identity.UI",
-            "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
-            "Microsoft.EntityFrameworkCore.SqlServer",
-            "Microsoft.EntityFrameworkCore.Tools",
-            "Microsoft.EntityFrameworkCore.Design"
-        };
+                case "":
+                    packages = new[]{
+                        "Microsoft.Extensions.Logging.Abstractions",
+                        "Newtonsoft.Json",
+                        "Microsoft.AspNetCore.Identity.UI",
+                        "Microsoft.AspNetCore.Identity.EntityFrameworkCore",
+                        "Microsoft.EntityFrameworkCore.SqlServer",
+                        "Microsoft.EntityFrameworkCore.Tools",
+                        "Microsoft.EntityFrameworkCore.Design"
+                    };
+                    break;
+                case "API":
+                    packages = new[]{
+                        "Newtonsoft.Json",
+                        "AutoMapper",
+                        "AutoMapper.Extensions.Microsoft.DependencyInjection",
+                        "FluentValidation",
+                        "FluentValidation.DependencyInjectionExtensions",
+                        "MediateR"
+                    };
+                    break;
+                case "Infrastructure":
+                    packages = new[]{
+                        "Microsoft.Extensions.Options.ConfigurationExtensions",
+                        "SendGrid",
+                        "SendGrid.Extensions.DependencyInjection"
+                    };
+
+                    break;
+                case "Persistence":
+                    packages = new[]
+                    {
+                        "Microsoft.EntityFrameworkCore",
+                        "Microsoft.EntityFrameworkCore.SqlServer",
+                        "Microsoft.EntityFrameworkCore.Design",
+                        "Microsoft.EntityFrameworkCore.Tools"
+                    };
+                    break;
+                default:
+                    Console.WriteLine("Unknown type.");
+                    break;
+            }
+
+            
 
             foreach (var package in packages)
             {
-                ExecuteCommand($"dotnet add {projectName}.csproj package {package}");
+                ExecuteCommand($"dotnet add {projectName} package {package}");
             }
         }
 
@@ -322,6 +465,34 @@ builder.Services.AddDbContext<ApplicationDbContext>
 
 
             return display_framwork_name;
+        }
+        public List<AvailableDotNetNewTemplate> GetUnitTestingPlatforms(List<AvailableDotNetNewTemplate> AllDotNetProjectTypes)
+        {
+            List<AvailableDotNetNewTemplate> ReturnValues = new List<AvailableDotNetNewTemplate>();
+
+            AvailableDotNetNewTemplate InitialSelect = new AvailableDotNetNewTemplate();
+
+            InitialSelect.DisplayValueForSelection = "Please Select";
+
+            ReturnValues.Add(InitialSelect);
+
+            foreach (AvailableDotNetNewTemplate template in AllDotNetProjectTypes)
+            {
+                if (template.TemplateName.Contains("MSTest") || template.TemplateName.Contains("NUnit") || template.TemplateName.Contains("XUnit"))
+                {
+                    AvailableDotNetNewTemplate DNT = new AvailableDotNetNewTemplate();
+                        DNT.TemplateName = template.TemplateName;
+                    DNT.ShortName = template.ShortName;
+                    DNT.Language = template.Language;
+                    DNT.tags = template.tags;
+                    DNT.DisplayValueForSelection = template.DisplayValueForSelection;
+                    ReturnValues.Add(DNT);
+                    
+                }
+            }
+
+            return ReturnValues;
+            
         }
 
         static void ReplaceInFile(string filePath, string searchText, string replacementText)

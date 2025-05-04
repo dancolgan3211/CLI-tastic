@@ -5,6 +5,7 @@ using System.Data;
 using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Net.Http.Headers;
+using System.Windows.Forms;
 
 namespace DNC_FE
 {
@@ -14,18 +15,20 @@ namespace DNC_FE
         private DotNetCli_Tool_Service _DotNetTemplateService;
         private List<string> _DotNetVersions;
         private List<AvailableDotNetNewTemplate> _DotNetNewTemplateList;
+        private List<AvailableDotNetNewTemplate> _UnitTestingOptions;
         public MainForm(IServiceProvider objServiceProvider)
         {
             _DotNetTemplateService = (DotNetCli_Tool_Service?)objServiceProvider.GetService<DotNetCli_Tool_Service>();
             _DotNetNewTemplateList = _DotNetTemplateService.GetAllDotNetNewTemplates();
-
             _DotNetVersions = _DotNetTemplateService.GetDotNetVersions();
+            _UnitTestingOptions = _DotNetTemplateService.GetUnitTestingPlatforms(_DotNetNewTemplateList);
             InitializeComponent();
             isSolutionNameEnabled = tbSolutionName.Enabled;
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            tbCreationPath.Text = "F:\\_pg\\_TestingDotNetCLI\\";
             var _bindingSource = new BindingSource();
             _bindingSource.DataSource = _DotNetNewTemplateList;
             cboNetProjectType.DataSource = _bindingSource.DataSource;
@@ -37,6 +40,14 @@ namespace DNC_FE
             _versionbindingSource.DataSource = _DotNetVersions;
             cboNetVersion.DataSource = _versionbindingSource.DataSource;
             cboNetVersion.SelectedIndex = 0;
+
+
+            var _unitTestingPlatformSource = new BindingSource();
+            _unitTestingPlatformSource.DataSource = _UnitTestingOptions;
+            cboUnitTestingPlatform.DataSource = _unitTestingPlatformSource.DataSource;
+            cboUnitTestingPlatform.DisplayMember = "DisplayValueForSelection";
+            cboUnitTestingPlatform.ValueMember = "ShortName";
+            cboUnitTestingPlatform.SelectedIndex = 0;
         }
 
         private void btnSelectProjectLocation_Click(object sender, EventArgs e)
@@ -117,20 +128,45 @@ namespace DNC_FE
 
         private void btnExecute_Click(object sender, EventArgs e)
         {
+            string solutionLessExt;
+            AvailableDotNetNewTemplate unitTestingSelected = null;
             Cursor.Current = Cursors.WaitCursor;
             //THIS WILL TAKE THE APPROPRIATE VALUES THAT HAVE BEEN SELECTED AND CALL THE CREATEPROJECT
             //SCRIPT THAT WILL PRODUCE THE REQUESTED RESULT.
-            string solutionLessExt = tbSolutionName.Text.Substring(0,length:(tbSolutionName.Text.Length-4));
-            string[] ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#" };
+            if (tbSolutionName.Text.Length > 0)
+            {
+                solutionLessExt = tbSolutionName.Text.Substring(0, length: (tbSolutionName.Text.Length - 4));
+            }
+            else
+            {
+                solutionLessExt = tbProjectName.Text;
+            }
+            if (cboUnitTestingPlatform.SelectedItem != null)
+            {
+                unitTestingSelected = (AvailableDotNetNewTemplate)cboUnitTestingPlatform.SelectedItem;
+
+            }
+
+            string[] ProcessArguments;
+            ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#", ckbuseCleanPattern.Checked == true ? "true" : "false", unitTestingSelected.ShortName != "" ? unitTestingSelected.ShortName : "None" };
+            //if (checkBox1.Checked)
+            //{
+            //    ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#" };
+            //}
+            //else
+            //{
+            //    ProcessArguments= new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#" };
+            //}
+
             string retMessage = string.Empty;
             int returnvalue = 0;
             returnvalue = _DotNetTemplateService.CreateProject(ProcessArguments);
-            switch(returnvalue)
+            switch (returnvalue)
             {
                 case 1:
                     //everything went off without a problem
                     retMessage = $"";
-                    retMessage += "************************************************************************";
+                    retMessage += "************************************************************************ ";
                     retMessage += "The Solution and Project and support files defined were created successfully";
                     retMessage += "************************************************************************";
                     retMessage += "";
@@ -149,6 +185,40 @@ namespace DNC_FE
             MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
 
             Cursor.Current = Cursors.Default;
+        }
+
+        private void label7_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCustomizeSolName_Click(object sender, EventArgs e)
+        {
+            tbSolutionName.Enabled = true;
+            tbSolutionName.BackColor = Color.White;
+        }
+
+        private void cboUnitTestingPlatform_DropDown(object sender, EventArgs e)
+        {
+            AdjustComboBoxDropDownWidth(cboUnitTestingPlatform);
+        }
+
+        private void cbIncludeUnitTesting_CheckedChanged(object sender, EventArgs e)
+        {
+            if (cbIncludeUnitTesting.Checked)
+            {
+                cboUnitTestingPlatform.Enabled = true;
+            }
+            else
+            {
+                cboUnitTestingPlatform.SelectedIndex = 0;
+                cboUnitTestingPlatform.Enabled = false;
+            }
         }
     }
 }
