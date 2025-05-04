@@ -455,8 +455,8 @@
             // sptContainer.Panel2
             // 
             sptContainer.Panel2.Controls.Add(groupBox1);
-            sptContainer.Size = new Size(456, 320);
-            sptContainer.SplitterDistance = 151;
+            sptContainer.Size = new Size(463, 320);
+            sptContainer.SplitterDistance = 153;
             sptContainer.TabIndex = 22;
             sptContainer.Visible = false;
             // 
@@ -464,7 +464,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(487, 423);
+            ClientSize = new Size(969, 423);
             Controls.Add(sptContainer);
             Controls.Add(ckbCreatedbContext);
             Controls.Add(btnDefineConnString);

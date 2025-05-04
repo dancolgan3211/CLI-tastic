@@ -51,9 +51,10 @@ namespace DNC_FE
             cboUnitTestingPlatform.SelectedIndex = 0;
 
             sptContainer.Visible = false;
-            sptContainer.Left = 19;
+            sptContainer.Left = 15;
             sptContainer.Top = 47;
 
+            this.Width = 507;
             btnDefineConnString.Visible = false;
         }
 
