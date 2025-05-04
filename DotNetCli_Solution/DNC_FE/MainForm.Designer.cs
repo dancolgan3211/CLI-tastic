@@ -48,11 +48,8 @@
             btnExecute = new Button();
             btnClose = new Button();
             ckbuseCleanPattern = new CheckBox();
-            label8 = new Label();
             btnDefineConnString = new Button();
             ckbCreatedbContext = new CheckBox();
-            sptContainer = new SplitContainer();
-            linkLabel1 = new LinkLabel();
             groupBox1 = new GroupBox();
             btnCancelUpdateConnectionString = new Button();
             btnSaveConnectionString = new Button();
@@ -67,13 +64,15 @@
             label10 = new Label();
             textBox1 = new TextBox();
             label9 = new Label();
+            linkLabel1 = new LinkLabel();
+            sptContainer = new SplitContainer();
             panel1.SuspendLayout();
+            groupBox1.SuspendLayout();
+            groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)sptContainer).BeginInit();
             sptContainer.Panel1.SuspendLayout();
             sptContainer.Panel2.SuspendLayout();
             sptContainer.SuspendLayout();
-            groupBox1.SuspendLayout();
-            groupBox2.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -276,16 +275,6 @@
             ckbuseCleanPattern.Text = "Setup project with CLEAN format";
             ckbuseCleanPattern.UseVisualStyleBackColor = true;
             // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.ForeColor = Color.Red;
-            label8.Location = new Point(323, 155);
-            label8.Name = "label8";
-            label8.Size = new Size(41, 15);
-            label8.TabIndex = 16;
-            label8.Text = "**New";
-            // 
             // btnDefineConnString
             // 
             btnDefineConnString.Location = new Point(255, 180);
@@ -307,33 +296,6 @@
             ckbCreatedbContext.Text = "Create DBContext?";
             ckbCreatedbContext.UseVisualStyleBackColor = true;
             ckbCreatedbContext.CheckedChanged += ckbCreatedbContext_CheckedChanged;
-            // 
-            // sptContainer
-            // 
-            sptContainer.Location = new Point(20, 51);
-            sptContainer.Name = "sptContainer";
-            // 
-            // sptContainer.Panel1
-            // 
-            sptContainer.Panel1.Controls.Add(linkLabel1);
-            // 
-            // sptContainer.Panel2
-            // 
-            sptContainer.Panel2.Controls.Add(groupBox1);
-            sptContainer.Size = new Size(456, 320);
-            sptContainer.SplitterDistance = 151;
-            sptContainer.TabIndex = 21;
-            sptContainer.Visible = false;
-            // 
-            // linkLabel1
-            // 
-            linkLabel1.AutoSize = true;
-            linkLabel1.Location = new Point(3, 17);
-            linkLabel1.Name = "linkLabel1";
-            linkLabel1.Size = new Size(103, 15);
-            linkLabel1.TabIndex = 0;
-            linkLabel1.TabStop = true;
-            linkLabel1.Text = "Connection String";
             // 
             // groupBox1
             // 
@@ -468,15 +430,44 @@
             label9.TabIndex = 0;
             label9.Text = "Server Name:";
             // 
+            // linkLabel1
+            // 
+            linkLabel1.AutoSize = true;
+            linkLabel1.Location = new Point(3, 17);
+            linkLabel1.Name = "linkLabel1";
+            linkLabel1.Size = new Size(103, 15);
+            linkLabel1.TabIndex = 0;
+            linkLabel1.TabStop = true;
+            linkLabel1.Text = "Connection String";
+            // 
+            // sptContainer
+            // 
+            sptContainer.BackColor = SystemColors.ButtonFace;
+            sptContainer.BorderStyle = BorderStyle.FixedSingle;
+            sptContainer.Location = new Point(494, 43);
+            sptContainer.Name = "sptContainer";
+            // 
+            // sptContainer.Panel1
+            // 
+            sptContainer.Panel1.BackColor = SystemColors.ButtonHighlight;
+            sptContainer.Panel1.Controls.Add(linkLabel1);
+            // 
+            // sptContainer.Panel2
+            // 
+            sptContainer.Panel2.Controls.Add(groupBox1);
+            sptContainer.Size = new Size(456, 320);
+            sptContainer.SplitterDistance = 151;
+            sptContainer.TabIndex = 22;
+            sptContainer.Visible = false;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(497, 423);
+            ClientSize = new Size(487, 423);
             Controls.Add(sptContainer);
             Controls.Add(ckbCreatedbContext);
             Controls.Add(btnDefineConnString);
-            Controls.Add(label8);
             Controls.Add(ckbuseCleanPattern);
             Controls.Add(btnClose);
             Controls.Add(btnExecute);
@@ -494,15 +485,15 @@
             Load += Form1_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
+            groupBox2.ResumeLayout(false);
+            groupBox2.PerformLayout();
             sptContainer.Panel1.ResumeLayout(false);
             sptContainer.Panel1.PerformLayout();
             sptContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)sptContainer).EndInit();
             sptContainer.ResumeLayout(false);
-            groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
-            groupBox2.ResumeLayout(false);
-            groupBox2.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -534,11 +525,8 @@
         private ComboBox cboUnitTestingPlatform;
         private Label label7;
         private CheckBox cbIncludeUnitTesting;
-        private Label label8;
         private Button btnDefineConnString;
         private CheckBox ckbCreatedbContext;
-        private SplitContainer sptContainer;
-        private LinkLabel linkLabel1;
         private GroupBox groupBox1;
         private Button btnCancelUpdateConnectionString;
         private Button btnSaveConnectionString;
@@ -553,5 +541,7 @@
         private Label label10;
         private TextBox textBox1;
         private Label label9;
+        private LinkLabel linkLabel1;
+        private SplitContainer sptContainer;
     }
 }

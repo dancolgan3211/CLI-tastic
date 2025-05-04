@@ -51,6 +51,9 @@ namespace DNC_FE
             cboUnitTestingPlatform.SelectedIndex = 0;
 
             sptContainer.Visible = false;
+            sptContainer.Left = 19;
+            sptContainer.Top = 47;
+
             btnDefineConnString.Visible = false;
         }
 
@@ -221,6 +224,7 @@ namespace DNC_FE
 
         private void button1_Click(object sender, EventArgs e)
         {
+
             sptContainer.Visible = true;
         }
 
@@ -246,5 +250,6 @@ namespace DNC_FE
                 btnDefineConnString.Visible = false;
             }
         }
+
     }
 }
