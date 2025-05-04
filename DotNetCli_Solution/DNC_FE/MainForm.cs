@@ -1,6 +1,7 @@
 using DNC_FE.Models.Interfaces;
 using DNC_FE.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.VisualBasic;
 using System.Data;
 using System.Diagnostics;
 using System.Linq.Expressions;
@@ -24,6 +25,7 @@ namespace DNC_FE
             _UnitTestingOptions = _DotNetTemplateService.GetUnitTestingPlatforms(_DotNetNewTemplateList);
             InitializeComponent();
             isSolutionNameEnabled = tbSolutionName.Enabled;
+
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -47,6 +49,9 @@ namespace DNC_FE
             cboUnitTestingPlatform.DisplayMember = "DisplayValueForSelection";
             cboUnitTestingPlatform.ValueMember = "ShortName";
             cboUnitTestingPlatform.SelectedIndex = 0;
+
+            sptContainer.Visible = false;
+            btnDefineConnString.Visible = false;
         }
 
         private void btnSelectProjectLocation_Click(object sender, EventArgs e)
@@ -148,7 +153,7 @@ namespace DNC_FE
 
             string[] ProcessArguments;
             ProcessArguments = new string[] { tbCreationPath.Text, solutionLessExt, tbProjectName.Text, cboNetProjectType.SelectedValue.ToString(), cboNetVersion.SelectedValue.ToString(), "C#", ckbuseCleanPattern.Checked == true ? "true" : "false", unitTestingSelected.ShortName != "" ? unitTestingSelected.ShortName : "None" };
-           
+
             string retMessage = string.Empty;
             int returnvalue = 0;
             returnvalue = _DotNetTemplateService.CreateProject(ProcessArguments).Result;
@@ -199,6 +204,46 @@ namespace DNC_FE
             {
                 cboUnitTestingPlatform.SelectedIndex = 0;
                 cboUnitTestingPlatform.Enabled = false;
+            }
+        }
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!ckbCreatedbContext.Checked)
+            {
+                groupBox2.Visible = false;
+            }
+            else
+            {
+                groupBox2.Visible = true;
+            }
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            sptContainer.Visible = true;
+        }
+
+        private void btnSaveConnectionString_Click(object sender, EventArgs e)
+        {
+            //TODO: CODE CONNECTION STRING SAVE
+            sptContainer.Visible = false;
+        }
+
+        private void btnCancelUpdateConnectionString_Click(object sender, EventArgs e)
+        {
+            sptContainer.Visible = false;
+        }
+
+        private void ckbCreatedbContext_CheckedChanged(object sender, EventArgs e)
+        {
+            if (ckbCreatedbContext.Checked)
+            {
+                btnDefineConnString.Visible = true;
+            }
+            else
+            {
+                btnDefineConnString.Visible = false;
             }
         }
     }
