@@ -50,29 +50,31 @@
             ckbuseCleanPattern = new CheckBox();
             btnDefineConnString = new Button();
             ckbCreatedbContext = new CheckBox();
-            groupBox1 = new GroupBox();
-            btnCancelUpdateConnectionString = new Button();
-            btnSaveConnectionString = new Button();
-            groupBox2 = new GroupBox();
-            checkBox2 = new CheckBox();
-            textBox4 = new TextBox();
-            label12 = new Label();
-            textBox3 = new TextBox();
-            label11 = new Label();
-            checkBox1 = new CheckBox();
-            textBox2 = new TextBox();
-            label10 = new Label();
-            textBox1 = new TextBox();
-            label9 = new Label();
-            linkLabel1 = new LinkLabel();
             sptContainer = new SplitContainer();
+            tvwOptions = new TreeView();
+            listBox1 = new ListBox();
+            btnCancelUpdateConnectionString = new Button();
+            grpBoxConnections = new GroupBox();
+            btnSaveConnectionString = new Button();
+            grpSQLAccountInfo = new GroupBox();
+            checkBox2 = new CheckBox();
+            tbSQLPassword = new TextBox();
+            label12 = new Label();
+            tbSqlUserName = new TextBox();
+            label11 = new Label();
+            cbTrustedConnection = new CheckBox();
+            tbSQLServerDatabaseName = new TextBox();
+            label10 = new Label();
+            tbSQLServerName = new TextBox();
+            label9 = new Label();
+            lblInfoText = new Label();
             panel1.SuspendLayout();
-            groupBox1.SuspendLayout();
-            groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)sptContainer).BeginInit();
             sptContainer.Panel1.SuspendLayout();
             sptContainer.Panel2.SuspendLayout();
             sptContainer.SuspendLayout();
+            grpBoxConnections.SuspendLayout();
+            grpSQLAccountInfo.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -281,7 +283,7 @@
             btnDefineConnString.Name = "btnDefineConnString";
             btnDefineConnString.Size = new Size(146, 23);
             btnDefineConnString.TabIndex = 17;
-            btnDefineConnString.Text = "Define DB Context";
+            btnDefineConnString.Text = "Define Options";
             btnDefineConnString.UseVisualStyleBackColor = true;
             btnDefineConnString.Visible = false;
             btnDefineConnString.Click += button1_Click;
@@ -297,54 +299,94 @@
             ckbCreatedbContext.UseVisualStyleBackColor = true;
             ckbCreatedbContext.CheckedChanged += ckbCreatedbContext_CheckedChanged;
             // 
-            // groupBox1
+            // sptContainer
             // 
-            groupBox1.Controls.Add(btnCancelUpdateConnectionString);
-            groupBox1.Controls.Add(btnSaveConnectionString);
-            groupBox1.Controls.Add(groupBox2);
-            groupBox1.Controls.Add(checkBox1);
-            groupBox1.Controls.Add(textBox2);
-            groupBox1.Controls.Add(label10);
-            groupBox1.Controls.Add(textBox1);
-            groupBox1.Controls.Add(label9);
-            groupBox1.Location = new Point(3, 9);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(285, 297);
-            groupBox1.TabIndex = 0;
-            groupBox1.TabStop = false;
+            sptContainer.BackColor = SystemColors.ButtonFace;
+            sptContainer.BorderStyle = BorderStyle.FixedSingle;
+            sptContainer.Location = new Point(494, 12);
+            sptContainer.Name = "sptContainer";
+            // 
+            // sptContainer.Panel1
+            // 
+            sptContainer.Panel1.AutoScroll = true;
+            sptContainer.Panel1.AutoScrollMinSize = new Size(75, 0);
+            sptContainer.Panel1.BackColor = SystemColors.ButtonHighlight;
+            sptContainer.Panel1.Controls.Add(tvwOptions);
+            sptContainer.Panel1.Controls.Add(listBox1);
+            // 
+            // sptContainer.Panel2
+            // 
+            sptContainer.Panel2.Controls.Add(btnCancelUpdateConnectionString);
+            sptContainer.Panel2.Controls.Add(grpBoxConnections);
+            sptContainer.Size = new Size(533, 368);
+            sptContainer.SplitterDistance = 240;
+            sptContainer.TabIndex = 22;
+            sptContainer.Visible = false;
+            // 
+            // tvwOptions
+            // 
+            tvwOptions.Location = new Point(3, 3);
+            tvwOptions.Name = "tvwOptions";
+            tvwOptions.Size = new Size(232, 317);
+            tvwOptions.TabIndex = 1;
+            // 
+            // listBox1
+            // 
+            listBox1.FormattingEnabled = true;
+            listBox1.Location = new Point(3, 6);
+            listBox1.Name = "listBox1";
+            listBox1.Size = new Size(120, 304);
+            listBox1.TabIndex = 0;
+            listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;
             // 
             // btnCancelUpdateConnectionString
             // 
-            btnCancelUpdateConnectionString.Location = new Point(156, 204);
+            btnCancelUpdateConnectionString.Location = new Point(104, 330);
             btnCancelUpdateConnectionString.Name = "btnCancelUpdateConnectionString";
-            btnCancelUpdateConnectionString.Size = new Size(75, 23);
-            btnCancelUpdateConnectionString.TabIndex = 10;
-            btnCancelUpdateConnectionString.Text = "Cancel";
+            btnCancelUpdateConnectionString.Size = new Size(104, 23);
+            btnCancelUpdateConnectionString.TabIndex = 11;
+            btnCancelUpdateConnectionString.Text = "Close Options";
             btnCancelUpdateConnectionString.UseVisualStyleBackColor = true;
-            btnCancelUpdateConnectionString.Click += btnCancelUpdateConnectionString_Click;
+            btnCancelUpdateConnectionString.Click += btnCancelUpdateConnectionString_Click_2;
+            // 
+            // grpBoxConnections
+            // 
+            grpBoxConnections.Controls.Add(btnSaveConnectionString);
+            grpBoxConnections.Controls.Add(grpSQLAccountInfo);
+            grpBoxConnections.Controls.Add(cbTrustedConnection);
+            grpBoxConnections.Controls.Add(tbSQLServerDatabaseName);
+            grpBoxConnections.Controls.Add(label10);
+            grpBoxConnections.Controls.Add(tbSQLServerName);
+            grpBoxConnections.Controls.Add(label9);
+            grpBoxConnections.Location = new Point(3, 8);
+            grpBoxConnections.Name = "grpBoxConnections";
+            grpBoxConnections.Size = new Size(281, 312);
+            grpBoxConnections.TabIndex = 1;
+            grpBoxConnections.TabStop = false;
             // 
             // btnSaveConnectionString
             // 
-            btnSaveConnectionString.Location = new Point(64, 204);
+            btnSaveConnectionString.Location = new Point(100, 207);
             btnSaveConnectionString.Name = "btnSaveConnectionString";
             btnSaveConnectionString.Size = new Size(75, 23);
             btnSaveConnectionString.TabIndex = 9;
             btnSaveConnectionString.Text = "Save";
             btnSaveConnectionString.UseVisualStyleBackColor = true;
+            btnSaveConnectionString.Click += btnSaveConnectionString_Click_1;
             // 
-            // groupBox2
+            // grpSQLAccountInfo
             // 
-            groupBox2.Controls.Add(checkBox2);
-            groupBox2.Controls.Add(textBox4);
-            groupBox2.Controls.Add(label12);
-            groupBox2.Controls.Add(textBox3);
-            groupBox2.Controls.Add(label11);
-            groupBox2.Location = new Point(10, 100);
-            groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(269, 95);
-            groupBox2.TabIndex = 0;
-            groupBox2.TabStop = false;
-            groupBox2.Visible = false;
+            grpSQLAccountInfo.Controls.Add(checkBox2);
+            grpSQLAccountInfo.Controls.Add(tbSQLPassword);
+            grpSQLAccountInfo.Controls.Add(label12);
+            grpSQLAccountInfo.Controls.Add(tbSqlUserName);
+            grpSQLAccountInfo.Controls.Add(label11);
+            grpSQLAccountInfo.Location = new Point(10, 100);
+            grpSQLAccountInfo.Name = "grpSQLAccountInfo";
+            grpSQLAccountInfo.Size = new Size(269, 95);
+            grpSQLAccountInfo.TabIndex = 0;
+            grpSQLAccountInfo.TabStop = false;
+            grpSQLAccountInfo.Visible = false;
             // 
             // checkBox2
             // 
@@ -356,12 +398,12 @@
             checkBox2.Text = "Trust Server Certificate";
             checkBox2.UseVisualStyleBackColor = true;
             // 
-            // textBox4
+            // tbSQLPassword
             // 
-            textBox4.Location = new Point(96, 58);
-            textBox4.Name = "textBox4";
-            textBox4.Size = new Size(167, 23);
-            textBox4.TabIndex = 11;
+            tbSQLPassword.Location = new Point(96, 58);
+            tbSQLPassword.Name = "tbSQLPassword";
+            tbSQLPassword.Size = new Size(167, 23);
+            tbSQLPassword.TabIndex = 11;
             // 
             // label12
             // 
@@ -372,12 +414,12 @@
             label12.TabIndex = 10;
             label12.Text = "Password:";
             // 
-            // textBox3
+            // tbSqlUserName
             // 
-            textBox3.Location = new Point(96, 29);
-            textBox3.Name = "textBox3";
-            textBox3.Size = new Size(167, 23);
-            textBox3.TabIndex = 9;
+            tbSqlUserName.Location = new Point(96, 29);
+            tbSqlUserName.Name = "tbSqlUserName";
+            tbSqlUserName.Size = new Size(167, 23);
+            tbSqlUserName.TabIndex = 9;
             // 
             // label11
             // 
@@ -388,22 +430,24 @@
             label11.TabIndex = 8;
             label11.Text = "User Id:";
             // 
-            // checkBox1
+            // cbTrustedConnection
             // 
-            checkBox1.AutoSize = true;
-            checkBox1.Location = new Point(100, 84);
-            checkBox1.Name = "checkBox1";
-            checkBox1.Size = new Size(131, 19);
-            checkBox1.TabIndex = 8;
-            checkBox1.Text = "trusted connection?";
-            checkBox1.UseVisualStyleBackColor = true;
+            cbTrustedConnection.AutoSize = true;
+            cbTrustedConnection.Checked = true;
+            cbTrustedConnection.CheckState = CheckState.Checked;
+            cbTrustedConnection.Location = new Point(100, 84);
+            cbTrustedConnection.Name = "cbTrustedConnection";
+            cbTrustedConnection.Size = new Size(131, 19);
+            cbTrustedConnection.TabIndex = 8;
+            cbTrustedConnection.Text = "trusted connection?";
+            cbTrustedConnection.UseVisualStyleBackColor = true;
             // 
-            // textBox2
+            // tbSQLServerDatabaseName
             // 
-            textBox2.Location = new Point(101, 50);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(167, 23);
-            textBox2.TabIndex = 3;
+            tbSQLServerDatabaseName.Location = new Point(101, 50);
+            tbSQLServerDatabaseName.Name = "tbSQLServerDatabaseName";
+            tbSQLServerDatabaseName.Size = new Size(167, 23);
+            tbSQLServerDatabaseName.TabIndex = 3;
             // 
             // label10
             // 
@@ -414,12 +458,12 @@
             label10.TabIndex = 2;
             label10.Text = "Database Name:";
             // 
-            // textBox1
+            // tbSQLServerName
             // 
-            textBox1.Location = new Point(101, 22);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(167, 23);
-            textBox1.TabIndex = 1;
+            tbSQLServerName.Location = new Point(101, 22);
+            tbSQLServerName.Name = "tbSQLServerName";
+            tbSQLServerName.Size = new Size(167, 23);
+            tbSQLServerName.TabIndex = 1;
             // 
             // label9
             // 
@@ -430,41 +474,24 @@
             label9.TabIndex = 0;
             label9.Text = "Server Name:";
             // 
-            // linkLabel1
+            // lblInfoText
             // 
-            linkLabel1.AutoSize = true;
-            linkLabel1.Location = new Point(3, 17);
-            linkLabel1.Name = "linkLabel1";
-            linkLabel1.Size = new Size(103, 15);
-            linkLabel1.TabIndex = 0;
-            linkLabel1.TabStop = true;
-            linkLabel1.Text = "Connection String";
-            // 
-            // sptContainer
-            // 
-            sptContainer.BackColor = SystemColors.ButtonFace;
-            sptContainer.BorderStyle = BorderStyle.FixedSingle;
-            sptContainer.Location = new Point(494, 43);
-            sptContainer.Name = "sptContainer";
-            // 
-            // sptContainer.Panel1
-            // 
-            sptContainer.Panel1.BackColor = SystemColors.ButtonHighlight;
-            sptContainer.Panel1.Controls.Add(linkLabel1);
-            // 
-            // sptContainer.Panel2
-            // 
-            sptContainer.Panel2.Controls.Add(groupBox1);
-            sptContainer.Size = new Size(463, 320);
-            sptContainer.SplitterDistance = 153;
-            sptContainer.TabIndex = 22;
-            sptContainer.Visible = false;
+            lblInfoText.AutoSize = true;
+            lblInfoText.BackColor = Color.FromArgb(255, 192, 128);
+            lblInfoText.Font = new Font("Segoe UI Semibold", 16F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
+            lblInfoText.Location = new Point(129, 144);
+            lblInfoText.Name = "lblInfoText";
+            lblInfoText.Size = new Size(297, 30);
+            lblInfoText.TabIndex = 23;
+            lblInfoText.Text = "STARTING PROJECT BUILD....";
+            lblInfoText.Visible = false;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(969, 423);
+            ClientSize = new Size(1055, 423);
+            Controls.Add(lblInfoText);
             Controls.Add(sptContainer);
             Controls.Add(ckbCreatedbContext);
             Controls.Add(btnDefineConnString);
@@ -485,19 +512,22 @@
             Load += Form1_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
-            groupBox2.ResumeLayout(false);
-            groupBox2.PerformLayout();
             sptContainer.Panel1.ResumeLayout(false);
-            sptContainer.Panel1.PerformLayout();
             sptContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)sptContainer).EndInit();
             sptContainer.ResumeLayout(false);
+            grpBoxConnections.ResumeLayout(false);
+            grpBoxConnections.PerformLayout();
+            grpSQLAccountInfo.ResumeLayout(false);
+            grpSQLAccountInfo.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
+        private void itemclicked(object sender, EventArgs e)
+        {
+
+        }
         private void CboUnitTestingPlatform_DropDown(object sender, EventArgs e)
         {
             AdjustComboBoxDropDownWidth(cboUnitTestingPlatform);
@@ -527,21 +557,23 @@
         private CheckBox cbIncludeUnitTesting;
         private Button btnDefineConnString;
         private CheckBox ckbCreatedbContext;
-        private GroupBox groupBox1;
-        private Button btnCancelUpdateConnectionString;
-        private Button btnSaveConnectionString;
-        private GroupBox groupBox2;
-        private CheckBox checkBox2;
-        private TextBox textBox4;
-        private Label label12;
-        private TextBox textBox3;
-        private Label label11;
-        private CheckBox checkBox1;
-        private TextBox textBox2;
-        private Label label10;
-        private TextBox textBox1;
-        private Label label9;
-        private LinkLabel linkLabel1;
         private SplitContainer sptContainer;
+        private ListBox listBox1;
+        private Label lblInfoText;
+        private TreeView tvwOptions;
+        private GroupBox grpBoxConnections;
+        private Button btnSaveConnectionString;
+        private GroupBox grpSQLAccountInfo;
+        private CheckBox checkBox2;
+        private TextBox tbSQLPassword;
+        private Label label12;
+        private TextBox tbSqlUserName;
+        private Label label11;
+        private CheckBox cbTrustedConnection;
+        private TextBox tbSQLServerDatabaseName;
+        private Label label10;
+        private TextBox tbSQLServerName;
+        private Label label9;
+        private Button btnCancelUpdateConnectionString;
     }
 }

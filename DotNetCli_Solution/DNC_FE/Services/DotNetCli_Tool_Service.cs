@@ -1,4 +1,5 @@
 ﻿using DNC_FE.Models.Interfaces;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -7,6 +8,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Packaging;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.Versioning;
@@ -42,6 +44,7 @@ namespace DNC_FE.Services
 {
     public class DotNetCli_Tool_Service : iAvailDotNetNewTemplate
     {
+        public string currentProcessText {  get; set; }
         private string projectSolutionArea {  get; set; }
         private string projectSolutionName { get; set; }
         private string projectName { get; set; }
@@ -56,9 +59,15 @@ namespace DNC_FE.Services
         private string currentPath { get; set; }
         private string sourcePath  { get; set; }
         private string testingPath { get; set; }
+        private bool CreateDBContext { get; set; }
+        private string DBScaffoldConnection { get; set; }
+        private string DBScaffoldParams { get; set; }
+        private string dbContextCreateConnection { get; set; }
+        private string databaseCreateConnection { get; set; }
 
         public async Task<bool> CreateSolution()
         {
+            currentProcessText = "Creating Solutions....!";
             //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
             Directory.SetCurrentDirectory(currentPath);
@@ -102,10 +111,34 @@ namespace DNC_FE.Services
 
             return true;
         }
+        static bool DatabaseExists(string connectionString, string databaseName)
+        {
+            string query = $"SELECT database_id FROM sys.databases WHERE Name = @databaseName";
 
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@databaseName", databaseName);
+
+                    try
+                    {
+                        connection.Open();
+                        object result = command.ExecuteScalar();
+                        return result != null;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"An error occurred: {ex.Message}");
+                        return false;
+                    }
+                }
+            }
+        }
         public async Task<bool> CreateInfrastructureProjectsForCleanPattern()
         {
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
+           
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
@@ -113,7 +146,101 @@ namespace DNC_FE.Services
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistence", projectName + ".persistence.csproj"), "PERSISTENCE");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
+            
+            if (CreateDBContext)
+            {
+                string outputDir = Directory.CreateDirectory(projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\DatabaseContext").FullName;
+                string CreateDir = outputDir.Replace("\\DatabaseContext", "");
+                string[] ConnectionArguments = dbContextCreateConnection.Split(";");
+                string[] ScaffoldArguments = DBScaffoldConnection.Split(";");
+                string dbName = ConnectionArguments[1].Replace("Database=","");
+                string provider = ScaffoldArguments[0].Replace("provider=", "");
+                
+                if (DatabaseExists(databaseCreateConnection, dbName))
+                {
+                    Console.WriteLine("Database exists. Connecting...");
 
+                    Console.WriteLine($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                    ExecuteCommand($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                    //var processInfo = new ProcessStartInfo
+                    //{
+                    //    FileName = "dotnet",
+                    //    Arguments = $"ef dbcontext scaffold \"{dbContextCreateConnection}\" {provider} -o {outputDir}",
+                    //    RedirectStandardOutput = true,
+                    //    RedirectStandardError = true,
+                    //    UseShellExecute = false,
+                    //    CreateNoWindow = true
+                    //};
+                    //try
+                    //{
+                    //    using (var process = new Process())
+                    //    {
+                    //        process.StartInfo = processInfo;
+                    //        process.OutputDataReceived += (sender, args) => Console.WriteLine(args.Data);
+                    //        process.ErrorDataReceived += (sender, args) => Console.WriteLine(args.Data);
+
+                    //        process.Start();
+                    //        process.BeginOutputReadLine();
+                    //        process.BeginErrorReadLine();
+                    //        process.WaitForExit();
+                    //    }
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    MessageBox.Show("Error creating Scaffold:" + ex.Message.ToString());
+                    //}
+                    
+                }
+                else
+                {
+                    using (SqlConnection connection = new SqlConnection(databaseCreateConnection))
+                    {
+                        try
+                        {
+                            connection.Open();
+                            string createDbQuery = $"CREATE DATABASE {dbName}";
+
+                            using (SqlCommand command = new SqlCommand(createDbQuery, connection))
+                            {
+                                command.ExecuteNonQuery();
+                                Console.WriteLine($"Database '{dbName}' created successfully.");
+                            }
+
+                            //Directory.SetCurrentDirectory(CreateDir);
+                            ////Console.WriteLine($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                            ////ExecuteCommand($"dot ef dbcontext scaffold \"{dbContextCreateConnection} \" {provider} -o {outputDir} -c {projectName}DbContext");
+                            //var processInfo = new ProcessStartInfo
+                            //{
+                            //    FileName = "cmd.exe",
+                            //    Arguments = $"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -c {projectName}DBContext -o {outputDir} {provider}",
+                            //    RedirectStandardOutput = false,
+                            //    RedirectStandardError = false,
+                            //    WindowStyle = ProcessWindowStyle.Normal,
+                            //    UseShellExecute = true,
+                            //    CreateNoWindow = false
+                            //};
+
+                            //using (var process = new Process())
+                            //{
+                            //    process.StartInfo = processInfo;
+                            //    process.OutputDataReceived += (sender, args) => Console.WriteLine(args.Data);
+                            //    process.ErrorDataReceived += (sender, args) => Console.WriteLine(args.Data);
+
+                            //    process.Start();
+                            //    process.BeginOutputReadLine();
+                            //    process.BeginErrorReadLine();
+                            //    process.WaitForExit();
+                            //}
+                        }
+                        catch (SqlException ex)
+                        {
+                            MessageBox.Show("The dbContext file could not be created please see messages in output.");
+                            Console.WriteLine($"An error occurred: {ex.Message}");
+                        }
+                    }
+                }
+                
+            }
             return true;
         }
 
@@ -157,6 +284,10 @@ namespace DNC_FE.Services
             projectLanguage = args[5];
             UseCleanPattern = args[6] == "true" ? true : false;
             projectUnitTestingPlatform = args[7];
+            CreateDBContext = args[8] == "true" ? true : false;
+            dbContextCreateConnection = args[9];
+            DBScaffoldConnection = args[10];
+            databaseCreateConnection = args[11];
             projectAreaPath = projectSolutionArea; 
             solutionName = projectSolutionName;
             filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, $"{projectName}.csproj");
@@ -166,6 +297,7 @@ namespace DNC_FE.Services
             {
                 if (UseCleanPattern)
                 {
+                    
                     var SolutionSuccess = await CreateSolution();
                     if (SolutionSuccess)
                     {
@@ -429,16 +561,24 @@ namespace DNC_FE.Services
 
         static void ExecuteCommand(string command)
         {
-            var processInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c " + command)
+            try
             {
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
+                var processInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c " + command)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
 
-            using (var process = System.Diagnostics.Process.Start(processInfo))
+                using (var process = System.Diagnostics.Process.Start(processInfo))
+                {
+                    process.WaitForExit();
+                }
+            }
+            catch (Exception ex)
             {
-                process.WaitForExit();
+                return;
             }
         }
 
@@ -463,6 +603,7 @@ namespace DNC_FE.Services
                 case "API":
                     packages = new[]{
                         "Newtonsoft.Json",
+                        "NSwag.AspNetCore",
                         "AutoMapper",
                         "AutoMapper.Extensions.Microsoft.DependencyInjection",
                         "FluentValidation",
@@ -579,5 +720,7 @@ namespace DNC_FE.Services
             content = Regex.Replace(content, searchText, replacementText);
             File.WriteAllText(filePath, content);
         }
+
+      
     }
 }
