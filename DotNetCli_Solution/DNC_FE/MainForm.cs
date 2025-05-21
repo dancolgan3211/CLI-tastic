@@ -25,6 +25,7 @@ namespace DNC_FE
         public MainForm(IServiceProvider objServiceProvider)
         {
             _DotNetTemplateService = (DotNetCli_Tool_Service?)objServiceProvider.GetService<DotNetCli_Tool_Service>();
+            _DotNetTemplateService.MainForm = this;
             _DotNetNewTemplateList = _DotNetTemplateService.GetAllDotNetNewTemplates();
             _DotNetVersions = _DotNetTemplateService.GetDotNetVersions();
             _UnitTestingOptions = _DotNetTemplateService.GetUnitTestingPlatforms(_DotNetNewTemplateList);
@@ -32,7 +33,16 @@ namespace DNC_FE
             isSolutionNameEnabled = tbSolutionName.Enabled;
 
         }
+        public MainForm()
+        {
 
+        }
+        public void UpdateStatusText(string textToUpdate)
+        {
+            Application.DoEvents();
+            tbStatusUpdate.Text = textToUpdate;
+            Application.DoEvents();
+        }
         private void Form1_Load(object sender, EventArgs e)
         {
             var _bindingSource = new BindingSource();
@@ -98,8 +108,9 @@ namespace DNC_FE
             tvwOptions.Nodes.Add(TVParent);
 
             //"anotherobject" is the _dotnettemplateservice;
-            _bindingSource.DataSource = _DotNetTemplateService;
-            lblInfoText.DataBindings.Add("Text", _bindingSource, "currentProcessText", false, DataSourceUpdateMode.OnPropertyChanged);
+            //BindingSource infoTextBindingSource = new BindingSource { DataSource=_DotNetTemplateService.UpdateStatusText};
+            //_bindingSource.DataSource = _DotNetTemplateService;
+            //lblInfoText.DataBindings.Add("Text", infoTextBindingSource, "currentProcessText", false, DataSourceUpdateMode.OnPropertyChanged);
 
 
         }
@@ -183,7 +194,7 @@ namespace DNC_FE
         private void btnExecute_Click(object sender, EventArgs e)
         {
             Application.DoEvents();
-            lblInfoText.Visible = true;
+            pnlUpdatePanel.Visible = true;
             Application.DoEvents();
             string solutionLessExt;
             AvailableDotNetNewTemplate unitTestingSelected = null;
@@ -209,9 +220,10 @@ namespace DNC_FE
 
             string retMessage = string.Empty;
             int returnvalue = 0;
-            lblInfoText.Text = "Creating Project...";
+            tbStatusUpdate.Text = "Starting Project Creation...";
             Application.DoEvents();
             returnvalue = _DotNetTemplateService.CreateProject(ProcessArguments).Result;
+
             switch (returnvalue)
             {
                 case 1:
@@ -234,9 +246,9 @@ namespace DNC_FE
             }
 
 
-            lblInfoText.Text = retMessage;
+            //lblInfoText.Text = retMessage;
 
-            //MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
+            MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
 
             Cursor.Current = Cursors.Default;
         }

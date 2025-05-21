@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Packaging;
@@ -17,9 +18,6 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-
-
-
 /*
     ======================================================
     Developer:   D. Colgan
@@ -48,6 +46,8 @@ namespace DNC_FE.Services
 {
     public class DotNetCli_Tool_Service : iAvailDotNetNewTemplate
     {
+       
+        #region 'VARIABLES'
         public string currentProcessText {  get; set; }
         private string projectSolutionArea {  get; set; }
         private string projectSolutionName { get; set; }
@@ -68,51 +68,88 @@ namespace DNC_FE.Services
         private string DBScaffoldParams { get; set; }
         private string dbContextCreateConnection { get; set; }
         private string databaseCreateConnection { get; set; }
-
-        public async Task<bool> CreateSolution()
+        public string UpdateStatusText { get; set; } = string.Empty;
+        
+        public void UpdateUIStatus(string updateText, int level)
         {
-            currentProcessText = "Creating Solutions....!";
+            switch (level)
+            {
+                case 0:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "  " + updateText : "  " + updateText;
+                    break;
+                case 1:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "  ...." + updateText : "  ...." + updateText;
+                    break;
+                case 2:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "      ...." + updateText : "      ...." + updateText;
+                    break;
+            }
+            
+            MainForm.UpdateStatusText(UpdateStatusText);
+
+        }
+        public MainForm MainForm { get; set; }
+        #endregion
+        public bool CreateSolution()
+        {
+
+
+
             //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
+            UpdateUIStatus("Creating Solution", 1);
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new sln -n {solutionName}");
             Directory.SetCurrentDirectory(currentPath);
-            sourcePath = Path.Combine(projectAreaPath,projectSolutionName)  ;
+            sourcePath = Path.Combine(projectAreaPath,projectSolutionName);
+            UpdateUIStatus("Solution Created", 1);
             return true;
         }
-
-        public async Task<bool> CreateParentFoldersForCleanPattern()
+        
+        public bool CreateParentFoldersForCleanPattern()
         {
+            Application.DoEvents();
+            UpdateUIStatus("Creating 'SRC' folder for clean pattern", 1);
+            Application.DoEvents();
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "SRC")).FullName;
             sourcePath = Path.Combine(projectAreaPath, projectSolutionName, "SRC");
+            Application.DoEvents();
+            UpdateUIStatus("Creating 'TEST' folder for clean pattern", 1);
+            Application.DoEvents();
             testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
-            
-
             return true;
         }
 
-        public async Task<bool> CreateAPIProjectForCleanPattern()
+        public bool CreateAPIProjectForCleanPattern()
         {
+            UpdateUIStatus("Creating API Project", 1);
+            
             currentPath = Directory.CreateDirectory(Path.Combine(currentPath, "API")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
+
+            UpdateUIStatus("adding API Project to Solution", 2);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
+
+            UpdateUIStatus("adding NuGet Packages for API Project", 2);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"), "API");
 
             return true;
         }
 
-        public async Task<bool> CreateCoreProjectsForCleanPattern()
+        public bool CreateCoreProjectsForCleanPattern()
         {
+            UpdateUIStatus("adding Core Projects", 1);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "APPLICATION");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
             ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
+            UpdateUIStatus("adding NuGet packages for Core Projects", 2);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
-
+            UpdateUIStatus("adding Core Projects to solution", 2);
             return true;
         }
         static bool DatabaseExists(string connectionString, string databaseName)
@@ -139,7 +176,7 @@ namespace DNC_FE.Services
                 }
             }
         }
-        public async Task<bool> CreateInfrastructureProjectsForCleanPattern()
+        public bool CreateInfrastructureProjectsForCleanPattern()
         {
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
 
@@ -228,7 +265,7 @@ namespace DNC_FE.Services
             return true;
         }
 
-        public async Task<bool> CreateUIProjectsForCleanPattern()
+        public bool CreateUIProjectsForCleanPattern()
         {
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
             Directory.SetCurrentDirectory(currentPath);
@@ -239,7 +276,7 @@ namespace DNC_FE.Services
             return true;
         }
 
-        public async Task<bool> CreateUnitTestProjectsForCleanPattern()
+        public bool CreateUnitTestProjectsForCleanPattern()
         {
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
@@ -250,9 +287,12 @@ namespace DNC_FE.Services
         }
         public async Task<int> CreateProject(string[] args)
         {
+            UpdateUIStatus("Beginning Creation", 0);
+            
             if (args.Length < 8)
             {
                 Console.WriteLine("Please provide all required parameters.");
+
                 return 101;
             }
 
@@ -281,28 +321,29 @@ namespace DNC_FE.Services
             {
                 if (UseCleanPattern)
                 {
-                    
-                    var SolutionSuccess = await CreateSolution();
+                    var SolutionSuccess = CreateSolution();
                     if (SolutionSuccess)
                     {
-                        var ParentSuccess = await CreateParentFoldersForCleanPattern();
+                        
+                        var ParentSuccess = CreateParentFoldersForCleanPattern();
                         if (ParentSuccess)
                         {
                             //SET IT BACK TO SRC TO ADD API SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateAPIProjectForCleanPattern();
+                            CreateAPIProjectForCleanPattern();
+                            
 
                             //SET IT BACK TO SRC TO ADD CORE SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateCoreProjectsForCleanPattern();
+                            CreateCoreProjectsForCleanPattern();
 
                             //SET IT BACK TO SRC TO ADD INFRASTRUCTURE SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateInfrastructureProjectsForCleanPattern();
+                            CreateInfrastructureProjectsForCleanPattern();
 
                             //SET IT BACK TO SRC TO ADD UI SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateUIProjectsForCleanPattern();
+                            CreateUIProjectsForCleanPattern();
 
                             //DEVELOPER WILL ADD PACKAGES FOR WHATEVER IS NEEDED - STANDARD PACKAGES CAN BE ADDED
                             //WHEN DISCOVERED ABSOLUTELY NECESSARY
@@ -311,27 +352,11 @@ namespace DNC_FE.Services
                             Directory.SetCurrentDirectory(currentPath);
                             if (projectUnitTestingPlatform != null)
                             {
-                                await CreateUnitTestProjectsForCleanPattern();
+                                CreateUnitTestProjectsForCleanPattern();
                             }
                         }
                     }
 
-                    
-
-                    
-
-   
-
-
-                    
-
-
-                    
-                   
-          
-
-                    
-                    
                 }
                 else
                 {
@@ -420,6 +445,9 @@ namespace DNC_FE.Services
                         ";
                     ReplaceInFile(filePath, addAppDbContextSearchText, addAppDbContextReplacementText);
 
+                    string PathToReferencedProject = Path.Combine(projectAreaPath, projectName, "SRC", "Infrastructure", projectName + ".infrastructure", projectName + ".infrastructure.csproj");
+                    string PathToCoreProject = Path.Combine(projectAreaPath, projectName, "SRC", "UI", projectName + ".UI", projectName + ".UI.csproj");
+                    ExecuteCommand($"dotnet add {PathToCoreProject} reference {PathToReferencedProject}");
                     return 1;
 
                 }
@@ -566,7 +594,17 @@ namespace DNC_FE.Services
             }
         }
 
-
+        public void UpdateLabel(Label label, string newText)
+        {
+            if (label.InvokeRequired)
+            {
+                label.Invoke(new MethodInvoker(() => label.Text = newText));
+            }
+            else
+            {
+                label.Text = newText;
+            }
+        }
         static void AddNuGetPackages(string projectName,string projectarea = "")
         {
             string[] packages = Array.Empty<string>();
@@ -624,55 +662,6 @@ namespace DNC_FE.Services
                 ExecuteCommand($"dotnet add {projectName} package {package}");
             }
         }
-
-//public async Task<bool> RunScaffold()
-//        {
-//            var args = new Dictionary<string, string> {
-// { "-p", "title"},
-// { "-l", "games"},
-// ...
-//};
-
-//            var arguments = string.Join(" ", args.Select((k) => string.Format("{0} {1}", k.Key, "\"" + k.Value + "\"")));
-
-//            var dllPath = @"C:\Users\xyz\Documents\Visual Studio 2017\myConsole\bin\Debug\netcoreapp2.1\myConsole.dll";
-//            ProcessStartInfo procStartInfo = new ProcessStartInfo();
-//            procStartInfo.FileName = "C:\....\cmd.exe";
-//            procStartInfo.Arguments = $"dotnet \"{dllPath}\" {arguments}";
-//            procStartInfo.UseShellExecute = false;
-//            procStartInfo.CreateNoWindow = false;
-//            procStartInfo.RedirectStandardOutput = true;
-//            procStartInfo.RedirectStandardError = true;
-
-//            StringBuilder sb = new StringBuilder();
-//            Process pr = new Process();
-//            pr.StartInfo = procStartInfo;
-
-//            pr.OutputDataReceived += (s, ev) =>
-//            {
-//                if (string.IsNullOrWhiteSpace(ev.Data))
-//                {
-//                    return;
-//                }
-
-//                string[] split = ev.Data.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-//                int.TryParse(split[split.Length - 1], out output);
-//            };
-
-//            pr.ErrorDataReceived += (s, err) =>
-//            {
-//                // do stuff here
-//            };
-
-//            pr.EnableRaisingEvents = true;
-//            pr.Start();
-//            pr.BeginOutputReadLine();
-//            pr.BeginErrorReadLine();
-
-//            pr.WaitForExit();
-
-//            return true;
-//        }
 
 
         public List<string> GetDotNetVersions()

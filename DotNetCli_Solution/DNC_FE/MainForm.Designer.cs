@@ -67,7 +67,8 @@
             label10 = new Label();
             tbSQLServerName = new TextBox();
             label9 = new Label();
-            lblInfoText = new Label();
+            pnlUpdatePanel = new Panel();
+            tbStatusUpdate = new TextBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)sptContainer).BeginInit();
             sptContainer.Panel1.SuspendLayout();
@@ -75,6 +76,7 @@
             sptContainer.SuspendLayout();
             grpBoxConnections.SuspendLayout();
             grpSQLAccountInfo.SuspendLayout();
+            pnlUpdatePanel.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -474,24 +476,31 @@
             label9.TabIndex = 0;
             label9.Text = "Server Name:";
             // 
-            // lblInfoText
+            // pnlUpdatePanel
             // 
-            lblInfoText.AutoSize = true;
-            lblInfoText.BackColor = Color.FromArgb(255, 192, 128);
-            lblInfoText.Font = new Font("Segoe UI Semibold", 16F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 0);
-            lblInfoText.Location = new Point(129, 144);
-            lblInfoText.Name = "lblInfoText";
-            lblInfoText.Size = new Size(297, 30);
-            lblInfoText.TabIndex = 23;
-            lblInfoText.Text = "STARTING PROJECT BUILD....";
-            lblInfoText.Visible = false;
+            pnlUpdatePanel.Controls.Add(tbStatusUpdate);
+            pnlUpdatePanel.Location = new Point(54, 43);
+            pnlUpdatePanel.Name = "pnlUpdatePanel";
+            pnlUpdatePanel.Size = new Size(417, 331);
+            pnlUpdatePanel.TabIndex = 23;
+            pnlUpdatePanel.Visible = false;
+            // 
+            // tbStatusUpdate
+            // 
+            tbStatusUpdate.BackColor = Color.FromArgb(255, 128, 0);
+            tbStatusUpdate.ForeColor = Color.White;
+            tbStatusUpdate.Location = new Point(3, 4);
+            tbStatusUpdate.Multiline = true;
+            tbStatusUpdate.Name = "tbStatusUpdate";
+            tbStatusUpdate.Size = new Size(411, 319);
+            tbStatusUpdate.TabIndex = 25;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1055, 423);
-            Controls.Add(lblInfoText);
+            Controls.Add(pnlUpdatePanel);
             Controls.Add(sptContainer);
             Controls.Add(ckbCreatedbContext);
             Controls.Add(btnDefineConnString);
@@ -520,6 +529,8 @@
             grpBoxConnections.PerformLayout();
             grpSQLAccountInfo.ResumeLayout(false);
             grpSQLAccountInfo.PerformLayout();
+            pnlUpdatePanel.ResumeLayout(false);
+            pnlUpdatePanel.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -559,7 +570,6 @@
         private CheckBox ckbCreatedbContext;
         private SplitContainer sptContainer;
         private ListBox listBox1;
-        private Label lblInfoText;
         private TreeView tvwOptions;
         private GroupBox grpBoxConnections;
         private Button btnSaveConnectionString;
@@ -575,5 +585,7 @@
         private TextBox tbSQLServerName;
         private Label label9;
         private Button btnCancelUpdateConnectionString;
+        private Panel pnlUpdatePanel;
+        private TextBox tbStatusUpdate;
     }
 }
