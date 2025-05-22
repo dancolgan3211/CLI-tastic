@@ -7,5 +7,11 @@
     <Compile Update="MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="MainParent.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="WizardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
 </Project>
