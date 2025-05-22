@@ -1,5 +1,6 @@
 using DNC_FE.Models.Interfaces;
 using DNC_FE.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Runtime.CompilerServices;
@@ -18,6 +19,7 @@ namespace DNC_FE
         {
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
+           
             ApplicationConfiguration.Initialize();
             var services = new ServiceCollection();
             DotNetCli_Tool_Service DNCS = new DotNetCli_Tool_Service();
@@ -29,4 +31,6 @@ namespace DNC_FE
         }
 
     }
+
+
 }

@@ -1,19 +1,23 @@
 ﻿using DNC_FE.Models.Interfaces;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore.Scaffolding;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Packaging;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-
 /*
     ======================================================
     Developer:   D. Colgan
@@ -42,6 +46,9 @@ namespace DNC_FE.Services
 {
     public class DotNetCli_Tool_Service : iAvailDotNetNewTemplate
     {
+       
+        #region 'VARIABLES'
+        public string currentProcessText {  get; set; }
         private string projectSolutionArea {  get; set; }
         private string projectSolutionName { get; set; }
         private string projectName { get; set; }
@@ -56,92 +63,259 @@ namespace DNC_FE.Services
         private string currentPath { get; set; }
         private string sourcePath  { get; set; }
         private string testingPath { get; set; }
-
-        public async Task<bool> CreateSolution()
+        private bool CreateDBContext { get; set; }
+        private string DBScaffoldConnection { get; set; }
+        private string DBScaffoldParams { get; set; }
+        private string dbContextCreateConnection { get; set; }
+        private string databaseCreateConnection { get; set; }
+        public string UpdateStatusText { get; set; } = string.Empty;
+        
+        public void UpdateUIStatus(string updateText, int level)
         {
+            switch (level)
+            {
+                case 0:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "  " + updateText : "  " + updateText;
+                    break;
+                case 1:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "  ...." + updateText : "  ...." + updateText;
+                    break;
+                case 2:
+                    UpdateStatusText = UpdateStatusText.Length != 0 ? UpdateStatusText + Environment.NewLine + "      ...." + updateText : "      ...." + updateText;
+                    break;
+            }
+            
+            MainForm.UpdateStatusText(UpdateStatusText);
+
+        }
+        public MainForm MainForm { get; set; }
+        #endregion
+        public bool CreateSolution()
+        {
+
+
+
             //CREATES THE FOLDER FOR THE OVERALL STORAGE USING THE SOLUTIONNAME 
+            UpdateUIStatus("Creating Solution", 1);
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName)).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new sln -n {solutionName}");
             Directory.SetCurrentDirectory(currentPath);
-            sourcePath = Path.Combine(projectAreaPath,projectSolutionName)  ;
+            sourcePath = Path.Combine(projectAreaPath,projectSolutionName);
+            UpdateUIStatus("Solution Created", 1);
             return true;
         }
-
-        public async Task<bool> CreateParentFoldersForCleanPattern()
+        
+        public bool CreateParentFoldersForCleanPattern()
         {
+            Application.DoEvents();
+            UpdateUIStatus("Creating 'SRC' folder for clean pattern", 1);
+            Application.DoEvents();
             currentPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "SRC")).FullName;
             sourcePath = Path.Combine(projectAreaPath, projectSolutionName, "SRC");
+            Application.DoEvents();
+            UpdateUIStatus("Creating 'TEST' folder for clean pattern", 1);
+            Application.DoEvents();
             testingPath = Directory.CreateDirectory(Path.Combine(projectAreaPath, projectSolutionName, "TEST")).FullName;
-            
-
             return true;
         }
 
-        public async Task<bool> CreateAPIProjectForCleanPattern()
+        public bool CreateAPIProjectForCleanPattern()
         {
+            UpdateUIStatus("Creating API Project", 1);
+            
             currentPath = Directory.CreateDirectory(Path.Combine(currentPath, "API")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new webapi -n {projectName + ".API"} -controllers -lang {projectLanguage}");
+
+            UpdateUIStatus("adding API Project to Solution", 2);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\API\\" + projectName + ".api\\" + projectName + ".api.csproj");
+
+            UpdateUIStatus("adding NuGet Packages for API Project", 2);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".api", projectName + ".api.csproj"), "API");
 
             return true;
         }
 
-        public async Task<bool> CreateCoreProjectsForCleanPattern()
+        public bool CreateCoreProjectsForCleanPattern()
         {
+            UpdateUIStatus("adding Core Projects", 1);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "CORE")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".APPLICATION"} -lang {projectLanguage}");
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".Application", projectName + ".application.csproj"), "APPLICATION");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".application\\" + projectName + ".application.csproj");
             ExecuteCommand($"dotnet new classlib -n {projectName + ".DOMAIN"} -lang {projectLanguage}");
+            UpdateUIStatus("adding NuGet packages for Core Projects", 2);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".domain", projectName + ".domain.csproj"), "DOMAIN");
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\CORE\\" + projectName + ".domain\\" + projectName + ".domain.csproj");
-
+            UpdateUIStatus("adding Core Projects to solution", 2);
             return true;
         }
-
-        public async Task<bool> CreateInfrastructureProjectsForCleanPattern()
+        static bool DatabaseExists(string connectionString, string databaseName)
         {
+            string query = $"SELECT database_id FROM sys.databases WHERE Name = @databaseName";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@databaseName", databaseName);
+
+                    try
+                    {
+                        connection.Open();
+                        object result = command.ExecuteScalar();
+                        return result != null;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"An error occurred: {ex.Message}");
+                        return false;
+                    }
+                }
+            }
+        }
+        public bool CreateInfrastructureProjectsForCleanPattern()
+        {
+            UpdateUIStatus("Creating Infrastructure Solution Folder", 2);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
+            UpdateUIStatus($"Creating {projectName}.infrastructure.csproj",3);
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.infrastructure.csproj created successfully", 3);
+            UpdateUIStatus($"Adding default Nuget packages for {projectName}.infrastructure.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
+            UpdateUIStatus($"adding {projectName}.infrastructure.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
+            UpdateUIStatus($"Creating {projectName}.persistence.csproj", 3);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.persistence.csproj created successfully", 3);
+            UpdateUIStatus($"adding default Nuget packages for {projectName}.persistence.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistence", projectName + ".persistence.csproj"), "PERSISTENCE");
+            UpdateUIStatus($"adding {projectName}.persistence.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
 
+            if (CreateDBContext)
+            {
+                UpdateUIStatus($"Beginning Context Creation file create", 2);
+                string outputDir = Directory.CreateDirectory(projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\DatabaseContext").FullName;
+                string CreateDir = outputDir.Replace("\\DatabaseContext", "");
+                string[] ConnectionArguments = dbContextCreateConnection.Split(";");
+                string[] ScaffoldArguments = DBScaffoldConnection.Split(";");
+                string dbName = ConnectionArguments[1].Replace("Database=", "");
+                string provider = ScaffoldArguments[0].Replace("provider=", "");
+
+                if (DatabaseExists(databaseCreateConnection, dbName))
+                {
+                    Console.WriteLine("Database exists. Connecting...");
+
+                    Console.WriteLine($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                    ExecuteCommand($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                    //var processInfo = new ProcessStartInfo
+                    //{
+                    //    FileName = "dotnet",
+                    //    Arguments = $"ef dbcontext scaffold \"{dbContextCreateConnection}\" {provider} -o {outputDir}",
+                    //    RedirectStandardOutput = true,
+                    //    RedirectStandardError = true,
+                    //    UseShellExecute = false,
+                    //    CreateNoWindow = true
+                    //};
+                    //try
+                    //{
+                    //    using (var process = new Process())
+                    //    {
+                    //        process.StartInfo = processInfo;
+                    //        process.OutputDataReceived += (sender, args) => Console.WriteLine(args.Data);
+                    //        process.ErrorDataReceived += (sender, args) => Console.WriteLine(args.Data);
+
+                    //        process.Start();
+                    //        process.BeginOutputReadLine();
+                    //        process.BeginErrorReadLine();
+                    //        process.WaitForExit();
+                    //    }
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    MessageBox.Show("Error creating Scaffold:" + ex.Message.ToString());
+                    //}
+
+                }
+                else
+                {
+                    UpdateUIStatus($"Creating database {dbName} on sql server", 3);
+                    using (SqlConnection connection = new SqlConnection(databaseCreateConnection))
+                    {
+                        try
+                        {
+                            connection.Open();
+                            string createDbQuery = $"CREATE DATABASE {dbName}";
+
+                            using (SqlCommand command = new SqlCommand(createDbQuery, connection))
+                            {
+                                command.ExecuteNonQuery();
+                                //Console.WriteLine($"Database '{dbName}' created successfully.");
+                                UpdateUIStatus($"database created successfully", 3);
+                            }
+
+                            Directory.SetCurrentDirectory(projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\");
+                            //Console.WriteLine($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
+                            string projectnamePath = projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence.csproj";
+                            UpdateUIStatus($"creating dbcontext (scaffolding) and adding to {outputDir}", 3);
+                            ExecuteCommand($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection} \" {provider} -o {outputDir} -p {projectName + ".Persistence.csproj"}  -c {projectName}DbContext");
+                            UpdateUIStatus($"database scaffolding created successfully", 3);
+                        }
+                        catch (SqlException ex)
+                        {
+                            MessageBox.Show("The dbContext file could not be created please see messages in output.");
+                            Console.WriteLine($"An error occurred: {ex.Message}");
+                        }
+                    }
+                }
+
+            }
             return true;
         }
 
-        public async Task<bool> CreateUIProjectsForCleanPattern()
+        public bool CreateUIProjectsForCleanPattern()
         {
+            UpdateUIStatus($"creating {projectName}.ui.csproj", 2);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.ui.csproj created successfully", 3);
+            UpdateUIStatus($"adding default Nuget packages to {projectName}.UI.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
+            UpdateUIStatus($"adding {projectName}.ui.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
-
+            UpdateUIStatus($"successfully added {projectName}.ui.csproj to the solution", 3);
             return true;
         }
 
-        public async Task<bool> CreateUnitTestProjectsForCleanPattern()
+        public bool CreateUnitTestProjectsForCleanPattern()
         {
+            UpdateUIStatus($"creating {projectName}.application.testing.csproj", 2);
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
+            UpdateUIStatus($"successfully created {projectName}.application.testing.csproj", 3);
+            UpdateUIStatus($"adding {projectName}.application.Testing.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
+            UpdateUIStatus($"successfully added {projectName}.application.Testing.csproj to the solution", 3);
+            UpdateUIStatus($"creating {projectName}.persistence.integrationTests.csproj", 3);
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
+            UpdateUIStatus($"successfully created {projectName}.persistence.integrationTests.csproj", 3);
+            UpdateUIStatus($"adding {projectName}.persistence.integrationTests.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
-
+            UpdateUIStatus($"successfully added {projectName}.persistence.integrationTests.csproj to the solution", 3);
             return true;
         }
         public async Task<int> CreateProject(string[] args)
         {
+            UpdateUIStatus("Beginning Creation", 0);
+            
             if (args.Length < 8)
             {
                 Console.WriteLine("Please provide all required parameters.");
+
                 return 101;
             }
 
@@ -157,6 +331,10 @@ namespace DNC_FE.Services
             projectLanguage = args[5];
             UseCleanPattern = args[6] == "true" ? true : false;
             projectUnitTestingPlatform = args[7];
+            CreateDBContext = args[8] == "true" ? true : false;
+            dbContextCreateConnection = args[9];
+            DBScaffoldConnection = args[10];
+            databaseCreateConnection = args[11];
             projectAreaPath = projectSolutionArea; 
             solutionName = projectSolutionName;
             filePath = Path.Combine(projectAreaPath, projectSolutionName, projectName, $"{projectName}.csproj");
@@ -166,27 +344,29 @@ namespace DNC_FE.Services
             {
                 if (UseCleanPattern)
                 {
-                    var SolutionSuccess = await CreateSolution();
+                    var SolutionSuccess = CreateSolution();
                     if (SolutionSuccess)
                     {
-                        var ParentSuccess = await CreateParentFoldersForCleanPattern();
+                        
+                        var ParentSuccess = CreateParentFoldersForCleanPattern();
                         if (ParentSuccess)
                         {
                             //SET IT BACK TO SRC TO ADD API SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateAPIProjectForCleanPattern();
+                            CreateAPIProjectForCleanPattern();
+                            
 
                             //SET IT BACK TO SRC TO ADD CORE SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateCoreProjectsForCleanPattern();
+                            CreateCoreProjectsForCleanPattern();
 
                             //SET IT BACK TO SRC TO ADD INFRASTRUCTURE SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateInfrastructureProjectsForCleanPattern();
+                            CreateInfrastructureProjectsForCleanPattern();
 
                             //SET IT BACK TO SRC TO ADD UI SECTION
                             Directory.SetCurrentDirectory(sourcePath);
-                            await CreateUIProjectsForCleanPattern();
+                            CreateUIProjectsForCleanPattern();
 
                             //DEVELOPER WILL ADD PACKAGES FOR WHATEVER IS NEEDED - STANDARD PACKAGES CAN BE ADDED
                             //WHEN DISCOVERED ABSOLUTELY NECESSARY
@@ -195,27 +375,11 @@ namespace DNC_FE.Services
                             Directory.SetCurrentDirectory(currentPath);
                             if (projectUnitTestingPlatform != null)
                             {
-                                await CreateUnitTestProjectsForCleanPattern();
+                                CreateUnitTestProjectsForCleanPattern();
                             }
                         }
                     }
 
-                    
-
-                    
-
-   
-
-
-                    
-
-
-                    
-                   
-          
-
-                    
-                    
                 }
                 else
                 {
@@ -246,10 +410,11 @@ namespace DNC_FE.Services
                     }
                     projectSolutionName = projectSolutionName + "SOL";
                 }
-                
+
                 //========================================================================================================
                 //WHETHER OR NOT WE ARE USING CLEAN PATTERN OR NOT WE WILL USE THE UI PROJECT TO BASELINE THE PROGRAM.CS
                 //========================================================================================================
+                UpdateUIStatus($"updating {projectName}.UI.csproj 'Program.cs' file", 2);
                 string formattedDate = DateTime.Now.ToString("MM-dd-yyyy");
                 string addLoggerSearchText = Regex.Escape("var builder = WebApplication.CreateBuilder(args);");
                 string addLoggerReplacementText = $@"
@@ -281,7 +446,7 @@ namespace DNC_FE.Services
                         filePath = Path.Combine(projectAreaPath, projectSolutionName, "Src", "UI", projectName + ".UI", "Program.cs").ToString();
                         ReplaceInFile(filePath, addLoggerSearchText, addLoggerReplacementText);
                     }
-
+                    
                     string addAppDbContextSearchText = Regex.Escape("builder.Services.AddControllersWithViews();");
                     string addAppDbContextReplacementText = $@"
                         builder.Services.AddControllersWithViews();
@@ -294,7 +459,7 @@ namespace DNC_FE.Services
                         var connectionString = builder.Configuration.GetConnectionString(""DefaultConnection"") ?? throw new InvalidOperationException(""Connection string 'DefaultConnection' not found."");
 
                         //TODO: ""DEVELOPER WILL NEED TO CREATE THE OBJECT YET FOR DBCONTEXT""
-                        builder.Services.AddDbContext<ApplicationDbContext>
+                        builder.Services.AddDbContext<{projectName + "DBContext"}>
                         (
                             options =>
                                 options.UseSqlServer(connectionString)
@@ -303,7 +468,13 @@ namespace DNC_FE.Services
 
                         ";
                     ReplaceInFile(filePath, addAppDbContextSearchText, addAppDbContextReplacementText);
+                    UpdateUIStatus($"successfully updated {projectName}.UI.csproj 'Program.cs' file", 3);
 
+                    UpdateUIStatus($"adding project reference to {projectName}.persistence.csproj to { projectName}.UI.csproj", 3);
+                    string PathToReferencedProject = Path.Combine(projectAreaPath, projectName, "SRC", "Infrastructure", projectName + ".persistence", projectName + ".persistence.csproj");
+                    string PathToCoreProject = Path.Combine(projectAreaPath, projectName, "SRC", "UI", projectName + ".UI", projectName + ".UI.csproj");
+                    ExecuteCommand($"dotnet add {PathToCoreProject} reference {PathToReferencedProject}");
+                    UpdateUIStatus($"successfully updated {projectName}.UI.csproj project reference' file", 3);
                     return 1;
 
                 }
@@ -429,20 +600,38 @@ namespace DNC_FE.Services
 
         static void ExecuteCommand(string command)
         {
-            var processInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c " + command)
+            try
             {
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
+                var processInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c " + command)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
 
-            using (var process = System.Diagnostics.Process.Start(processInfo))
+                using (var process = System.Diagnostics.Process.Start(processInfo))
+                {
+                    process.WaitForExit();
+                }
+            }
+            catch (Exception ex)
             {
-                process.WaitForExit();
+                return;
             }
         }
 
-
+        public void UpdateLabel(Label label, string newText)
+        {
+            if (label.InvokeRequired)
+            {
+                label.Invoke(new MethodInvoker(() => label.Text = newText));
+            }
+            else
+            {
+                label.Text = newText;
+            }
+        }
         static void AddNuGetPackages(string projectName,string projectarea = "")
         {
             string[] packages = Array.Empty<string>();
@@ -463,6 +652,7 @@ namespace DNC_FE.Services
                 case "API":
                     packages = new[]{
                         "Newtonsoft.Json",
+                        "NSwag.AspNetCore",
                         "AutoMapper",
                         "AutoMapper.Extensions.Microsoft.DependencyInjection",
                         "FluentValidation",
@@ -499,6 +689,7 @@ namespace DNC_FE.Services
                 ExecuteCommand($"dotnet add {projectName} package {package}");
             }
         }
+
 
         public List<string> GetDotNetVersions()
         {
@@ -579,5 +770,7 @@ namespace DNC_FE.Services
             content = Regex.Replace(content, searchText, replacementText);
             File.WriteAllText(filePath, content);
         }
+
+      
     }
 }
