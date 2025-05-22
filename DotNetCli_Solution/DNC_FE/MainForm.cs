@@ -247,8 +247,8 @@ namespace DNC_FE
 
 
             //lblInfoText.Text = retMessage;
-
-            MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
+            tbStatusUpdate.Text += Environment.NewLine + Environment.NewLine + retMessage;
+            //MessageBox.Show(retMessage, "DotNet Cli Project Creation", MessageBoxButtons.OK);
 
             Cursor.Current = Cursors.Default;
         }

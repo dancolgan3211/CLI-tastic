@@ -178,18 +178,27 @@ namespace DNC_FE.Services
         }
         public bool CreateInfrastructureProjectsForCleanPattern()
         {
+            UpdateUIStatus("Creating Infrastructure Solution Folder", 2);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "INFRASTRUCTURE")).FullName;
-
+            UpdateUIStatus($"Creating {projectName}.infrastructure.csproj",3);
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Infrastructure"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.infrastructure.csproj created successfully", 3);
+            UpdateUIStatus($"Adding default Nuget packages for {projectName}.infrastructure.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".infrastructure", projectName + ".infrastructure.csproj"), "INFRASTRUCTURE");
+            UpdateUIStatus($"adding {projectName}.infrastructure.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".infrastructure\\" + projectName + ".infrastructure.csproj");
+            UpdateUIStatus($"Creating {projectName}.persistence.csproj", 3);
             ExecuteCommand($"dotnet new classlib -n {projectName + ".Persistence"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.persistence.csproj created successfully", 3);
+            UpdateUIStatus($"adding default Nuget packages for {projectName}.persistence.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".persistence", projectName + ".persistence.csproj"), "PERSISTENCE");
+            UpdateUIStatus($"adding {projectName}.persistence.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\" + projectName + ".persistence.csproj");
 
             if (CreateDBContext)
             {
+                UpdateUIStatus($"Beginning Context Creation file create", 2);
                 string outputDir = Directory.CreateDirectory(projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\DatabaseContext").FullName;
                 string CreateDir = outputDir.Replace("\\DatabaseContext", "");
                 string[] ConnectionArguments = dbContextCreateConnection.Split(";");
@@ -234,6 +243,7 @@ namespace DNC_FE.Services
                 }
                 else
                 {
+                    UpdateUIStatus($"Creating database {dbName} on sql server", 3);
                     using (SqlConnection connection = new SqlConnection(databaseCreateConnection))
                     {
                         try
@@ -244,14 +254,16 @@ namespace DNC_FE.Services
                             using (SqlCommand command = new SqlCommand(createDbQuery, connection))
                             {
                                 command.ExecuteNonQuery();
-                                Console.WriteLine($"Database '{dbName}' created successfully.");
+                                //Console.WriteLine($"Database '{dbName}' created successfully.");
+                                UpdateUIStatus($"database created successfully", 3);
                             }
 
                             Directory.SetCurrentDirectory(projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence\\");
                             //Console.WriteLine($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection}\" -o {outputDir} -c {projectName}DbContext {provider}");
                             string projectnamePath = projectAreaPath + "\\" + projectSolutionName + "\\Src\\INFRASTRUCTURE\\" + projectName + ".Persistence.csproj";
+                            UpdateUIStatus($"creating dbcontext (scaffolding) and adding to {outputDir}", 3);
                             ExecuteCommand($"dotnet ef dbcontext scaffold \"{dbContextCreateConnection} \" {provider} -o {outputDir} -p {projectName + ".Persistence.csproj"}  -c {projectName}DbContext");
-                           
+                            UpdateUIStatus($"database scaffolding created successfully", 3);
                         }
                         catch (SqlException ex)
                         {
@@ -267,22 +279,33 @@ namespace DNC_FE.Services
 
         public bool CreateUIProjectsForCleanPattern()
         {
+            UpdateUIStatus($"creating {projectName}.ui.csproj", 2);
             currentPath = Directory.CreateDirectory(Path.Combine(sourcePath, "UI")).FullName;
             Directory.SetCurrentDirectory(currentPath);
             ExecuteCommand($"dotnet new {projectType} -n {projectName + ".UI"} -lang {projectLanguage}");
+            UpdateUIStatus($"{projectName}.ui.csproj created successfully", 3);
+            UpdateUIStatus($"adding default Nuget packages to {projectName}.UI.csproj", 3);
             AddNuGetPackages(Path.Combine(currentPath, projectName + ".UI", projectName + ".UI.csproj"), "UI");
+            UpdateUIStatus($"adding {projectName}.ui.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\Src\\UI\\" + projectName + ".UI\\" + projectName + ".UI.csproj");
-
+            UpdateUIStatus($"successfully added {projectName}.ui.csproj to the solution", 3);
             return true;
         }
 
         public bool CreateUnitTestProjectsForCleanPattern()
         {
+            UpdateUIStatus($"creating {projectName}.application.testing.csproj", 2);
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".application.testing"} -lang {projectLanguage}");
+            UpdateUIStatus($"successfully created {projectName}.application.testing.csproj", 3);
+            UpdateUIStatus($"adding {projectName}.application.Testing.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".application.testing\\" + projectName + ".application.testing.csproj");
+            UpdateUIStatus($"successfully added {projectName}.application.Testing.csproj to the solution", 3);
+            UpdateUIStatus($"creating {projectName}.persistence.integrationTests.csproj", 3);
             ExecuteCommand($"dotnet new {projectUnitTestingPlatform} -n {projectName + ".persistence.integrationTests"} -lang {projectLanguage}");
+            UpdateUIStatus($"successfully created {projectName}.persistence.integrationTests.csproj", 3);
+            UpdateUIStatus($"adding {projectName}.persistence.integrationTests.csproj to the solution", 3);
             ExecuteCommand($"dotnet sln " + projectAreaPath + "\\" + projectSolutionName + "\\" + solutionName + ".sln add " + projectAreaPath + "\\" + projectSolutionName + "\\TEST\\" + projectName + ".persistence.integrationtests\\" + projectName + ".persistence.integrationtests.csproj");
-
+            UpdateUIStatus($"successfully added {projectName}.persistence.integrationTests.csproj to the solution", 3);
             return true;
         }
         public async Task<int> CreateProject(string[] args)
@@ -387,10 +410,11 @@ namespace DNC_FE.Services
                     }
                     projectSolutionName = projectSolutionName + "SOL";
                 }
-                
+
                 //========================================================================================================
                 //WHETHER OR NOT WE ARE USING CLEAN PATTERN OR NOT WE WILL USE THE UI PROJECT TO BASELINE THE PROGRAM.CS
                 //========================================================================================================
+                UpdateUIStatus($"updating {projectName}.UI.csproj 'Program.cs' file", 2);
                 string formattedDate = DateTime.Now.ToString("MM-dd-yyyy");
                 string addLoggerSearchText = Regex.Escape("var builder = WebApplication.CreateBuilder(args);");
                 string addLoggerReplacementText = $@"
@@ -422,7 +446,7 @@ namespace DNC_FE.Services
                         filePath = Path.Combine(projectAreaPath, projectSolutionName, "Src", "UI", projectName + ".UI", "Program.cs").ToString();
                         ReplaceInFile(filePath, addLoggerSearchText, addLoggerReplacementText);
                     }
-
+                    
                     string addAppDbContextSearchText = Regex.Escape("builder.Services.AddControllersWithViews();");
                     string addAppDbContextReplacementText = $@"
                         builder.Services.AddControllersWithViews();
@@ -444,10 +468,13 @@ namespace DNC_FE.Services
 
                         ";
                     ReplaceInFile(filePath, addAppDbContextSearchText, addAppDbContextReplacementText);
+                    UpdateUIStatus($"successfully updated {projectName}.UI.csproj 'Program.cs' file", 3);
 
-                    string PathToReferencedProject = Path.Combine(projectAreaPath, projectName, "SRC", "Infrastructure", projectName + ".infrastructure", projectName + ".infrastructure.csproj");
+                    UpdateUIStatus($"adding project reference to {projectName}.persistence.csproj to { projectName}.UI.csproj", 3);
+                    string PathToReferencedProject = Path.Combine(projectAreaPath, projectName, "SRC", "Infrastructure", projectName + ".persistence", projectName + ".persistence.csproj");
                     string PathToCoreProject = Path.Combine(projectAreaPath, projectName, "SRC", "UI", projectName + ".UI", projectName + ".UI.csproj");
                     ExecuteCommand($"dotnet add {PathToCoreProject} reference {PathToReferencedProject}");
+                    UpdateUIStatus($"successfully updated {projectName}.UI.csproj project reference' file", 3);
                     return 1;
 
                 }
